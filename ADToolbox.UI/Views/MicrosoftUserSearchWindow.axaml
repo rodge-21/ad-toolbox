@@ -1,0 +1,216 @@
+<Window
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:vm="using:ADToolbox.UI.ViewModels"
+	x:Class="ADToolbox.UI.Views.MicrosoftUserSearchWindow"
+	x:DataType="vm:MicrosoftUserSearchWindowViewModel"
+	Width="1080"
+	Height="760"
+	MinWidth="960"
+	MinHeight="640"
+	WindowStartupLocation="CenterOwner"
+	Title="Microsoft Entra Search"
+	Background="{DynamicResource AdtWindowBackgroundBrush}"
+	Icon="avares://ADToolbox/Assets/ADToolbox_Icon.ico">
+
+	<Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10" Margin="20">
+
+		<Border
+			Grid.Row="0"
+			BorderThickness="1"
+			CornerRadius="8"
+			Padding="10,8"
+			Background="{DynamicResource AdtCardBackgroundBrush}"
+			BorderBrush="#FF8E7CC3">
+			<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+				<StackPanel Grid.Column="0" Spacing="2">
+					<TextBlock FontWeight="SemiBold" Foreground="#FF6A4FB3">
+						<Run Text="☁ " />
+						<Run Text="{Binding TenantName}" />
+					</TextBlock>
+					<TextBlock Text="{Binding ConnectedUser}" Classes="adt-muted" />
+					<TextBlock Text="{Binding LicenseText}" Classes="adt-muted" />
+				</StackPanel>
+
+				<Button
+					Grid.Column="1"
+					Content="Settings"
+					Click="Settings_Click"
+					Padding="12,6"
+					Classes="adt-secondary" />
+
+				<Button
+					Grid.Column="2"
+					Content="Disconnect"
+					Click="Disconnect_Click"
+					Padding="12,6"
+					Classes="adt-secondary" />
+			</Grid>
+		</Border>
+
+		<Border
+			Grid.Row="1"
+			BorderThickness="1"
+			CornerRadius="8"
+			Padding="10"
+			Background="{DynamicResource AdtCardBackgroundBrush}"
+			BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+			<StackPanel Spacing="8">
+				<TextBlock Text="{Binding SearchCardTitle}" FontWeight="SemiBold" Foreground="#FF6A4FB3" />
+
+				<Grid ColumnDefinitions="180,*,Auto" ColumnSpacing="8">
+					<ComboBox
+						Grid.Column="0"
+						ItemsSource="{Binding SearchTypes}"
+						SelectedItem="{Binding SelectedSearchType, Mode=TwoWay}" />
+
+					<TextBox
+						x:Name="SearchBox"
+						Grid.Column="1"
+						Text="{Binding SearchQuery}"
+						PlaceholderText="{Binding SearchPlaceholderText}"
+						KeyDown="SearchBox_KeyDown"
+						Padding="12,8"
+						Background="{DynamicResource AdtInputBackgroundBrush}"
+						Foreground="{DynamicResource AdtTextBrush}"
+						BorderBrush="{DynamicResource AdtAccentBorderBrush}" />
+
+					<Button
+						Grid.Column="2"
+						x:Name="ActionsMenuButton"
+						Content="⋮"
+						Click="ActionsMenuButton_Click"
+						Padding="10,8"
+						Classes="adt-secondary">
+						<Button.ContextMenu>
+							<ContextMenu>
+								<MenuItem Header="Create User" Click="CreateUser_Click" />
+								<MenuItem Header="Create Group" Click="CreateGroup_Click" />
+								<MenuItem Header="Bulk Import Users" Click="BulkImportUsers_Click" />
+								<Separator />
+								<MenuItem Header="Refresh" Click="Refresh_Click" />
+								<Separator />
+								<MenuItem Header="Future" IsEnabled="False" />
+								<MenuItem Header="Invite Guest" IsEnabled="False" />
+								<MenuItem Header="Bulk Group Assignments" IsEnabled="False" />
+							</ContextMenu>
+						</Button.ContextMenu>
+					</Button>
+				</Grid>
+			</StackPanel>
+		</Border>
+
+		<Border
+			Grid.Row="2"
+			BorderThickness="1"
+			CornerRadius="8"
+			Padding="10"
+			Background="{DynamicResource AdtCardBackgroundBrush}"
+			BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+
+			<Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
+				<TextBlock Text="{Binding ResultsCardTitle}" FontWeight="SemiBold" Foreground="#FF6A4FB3" />
+
+				<Grid Grid.Row="1">
+					<DataGrid
+						x:Name="UsersGrid"
+						ItemsSource="{Binding Users}"
+						SelectedItem="{Binding SelectedUser, Mode=TwoWay}"
+						DoubleTapped="UsersGrid_DoubleTapped"
+						IsVisible="{Binding IsUsersSearchSelected}"
+						AutoGenerateColumns="False"
+						IsReadOnly="True"
+						CanUserSortColumns="True"
+						HeadersVisibility="Column"
+						GridLinesVisibility="All"
+						RowHeight="30"
+						MinColumnWidth="120"
+						ScrollViewer.HorizontalScrollBarVisibility="Auto"
+						ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+						<DataGrid.Columns>
+							<DataGridTextColumn Header="Display Name" Binding="{Binding DisplayName}" Width="2*" />
+							<DataGridTextColumn Header="User Principal Name" Binding="{Binding UserPrincipalName}" Width="2*" />
+							<DataGridTextColumn Header="Account Enabled" Binding="{Binding AccountEnabledText}" Width="*" />
+							<DataGridTextColumn Header="Mail" Binding="{Binding Mail}" Width="2*" />
+							<DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="2*" />
+						</DataGrid.Columns>
+					</DataGrid>
+
+					<DataGrid
+						x:Name="GroupsGrid"
+						ItemsSource="{Binding Groups}"
+						SelectedItem="{Binding SelectedGroup, Mode=TwoWay}"
+						DoubleTapped="GroupsGrid_DoubleTapped"
+						IsVisible="{Binding IsGroupsSearchSelected}"
+						AutoGenerateColumns="False"
+						IsReadOnly="True"
+						CanUserSortColumns="True"
+						HeadersVisibility="Column"
+						GridLinesVisibility="All"
+						RowHeight="30"
+						MinColumnWidth="120"
+						ScrollViewer.HorizontalScrollBarVisibility="Auto"
+						ScrollViewer.VerticalScrollBarVisibility="Auto">
+						<DataGrid.Columns>
+							<DataGridTextColumn Header="Group Name" Binding="{Binding GroupName}" Width="2*" />
+							<DataGridTextColumn Header="Group Type" Binding="{Binding GroupType}" Width="*" />
+							<DataGridTextColumn Header="Object ID" Binding="{Binding GroupId}" Width="2*" />
+						</DataGrid.Columns>
+					</DataGrid>
+
+					<DataGrid
+						x:Name="DevicesGrid"
+						ItemsSource="{Binding Devices}"
+						SelectedItem="{Binding SelectedDevice, Mode=TwoWay}"
+						DoubleTapped="DevicesGrid_DoubleTapped"
+						IsVisible="{Binding IsDevicesSearchSelected}"
+						AutoGenerateColumns="False"
+						IsReadOnly="True"
+						CanUserSortColumns="True"
+						HeadersVisibility="Column"
+						GridLinesVisibility="All"
+						RowHeight="30"
+						MinColumnWidth="120"
+						ScrollViewer.HorizontalScrollBarVisibility="Auto"
+						ScrollViewer.VerticalScrollBarVisibility="Auto">
+						<DataGrid.Columns>
+							<DataGridTextColumn Header="Display Name" Binding="{Binding DisplayName}" Width="2*" />
+							<DataGridTextColumn Header="Registered Owner" Binding="{Binding RegisteredOwner}" Width="2*" />
+							<DataGridTextColumn Header="OS Version" Binding="{Binding OperatingSystemVersion}" Width="*" />
+							<DataGridTextColumn Header="Device ID" Binding="{Binding DeviceId}" Width="2*" />
+						</DataGrid.Columns>
+					</DataGrid>
+				</Grid>
+
+				<Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+					<TextBlock
+						Grid.Column="0"
+						Text="{Binding ResultsFooterText}"
+						VerticalAlignment="Center"
+						Classes="adt-instruction"
+						TextWrapping="Wrap" />
+
+					<Button
+						Grid.Column="1"
+						Content="Load More"
+						Command="{Binding LoadMoreCommand}"
+						IsVisible="{Binding HasNextPageForSelectedType}"
+						IsEnabled="{Binding CanLoadMore}"
+						Padding="14,8"
+						Classes="adt-secondary" />
+				</Grid>
+			</Grid>
+		</Border>
+
+		<Grid Grid.Row="3" ColumnDefinitions="*" ColumnSpacing="8">
+			<TextBlock
+				Grid.Column="0"
+				Text="{Binding StatusMessage}"
+				VerticalAlignment="Center"
+				Classes="adt-instruction"
+				TextWrapping="Wrap" />
+		</Grid>
+
+	</Grid>
+</Window>

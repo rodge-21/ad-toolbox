@@ -1,0 +1,95 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:ADToolbox.UI.ViewModels"
+    x:Class="ADToolbox.UI.Views.SettingsWindow"
+    x:DataType="vm:SettingsWindowViewModel"
+    Width="600"
+    Height="500"
+    MinWidth="500"
+    MinHeight="400"
+    WindowStartupLocation="CenterOwner"
+    Title="Settings - AD Toolbox"
+    Icon="avares://ADToolbox/Assets/ADToolbox_Icon.ico">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="20">
+
+        <!-- Header -->
+        <TextBlock
+            Grid.Row="0"
+            Text="Preferences"
+            FontSize="20"
+            FontWeight="SemiBold"
+            Margin="0,0,0,16" />
+
+        <!-- Settings Content -->
+        <ScrollViewer Grid.Row="1">
+
+            <StackPanel Spacing="16" Margin="0,0,20,0">
+
+                <!-- Current Domain Display -->
+                <Grid ColumnDefinitions="200,*" RowDefinitions="Auto" ColumnSpacing="16">
+
+                    <TextBlock
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Text="Domain:"
+                        VerticalAlignment="Center"
+                        FontWeight="SemiBold" />
+
+                    <TextBlock
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        Text="{Binding CurrentDomainName}"
+                        VerticalAlignment="Center"
+                        FontSize="14"
+                        Foreground="{DynamicResource AdtAccentBrush}" />
+
+                </Grid>
+
+                <!-- Info -->
+                <Border
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="12"
+                    Background="{DynamicResource AdtAltCardBackgroundBrush}"
+                    BorderBrush="{DynamicResource AdtBorderBrush}">
+
+                    <TextBlock
+                        Text="These settings apply to the current domain only."
+                        FontSize="12"
+                        Classes="adt-instruction"
+                        TextWrapping="Wrap" />
+
+                </Border>
+
+            </StackPanel>
+
+        </ScrollViewer>
+
+        <!-- Action Buttons -->
+        <StackPanel
+            Grid.Row="2"
+            Orientation="Horizontal"
+            Spacing="8"
+            HorizontalAlignment="Right"
+            Margin="0,16,0,0">
+
+            <Button
+                Content="Save"
+                Click="Save_Click"
+                Padding="16,8"
+                IsEnabled="{Binding CanSaveSettings}"
+                Classes="adt-primary" />
+
+            <Button
+                Content="Close"
+                Click="Close_Click"
+                Padding="16,8"
+                Classes="adt-secondary" />
+
+        </StackPanel>
+
+    </Grid>
+
+</Window>

@@ -1,0 +1,101 @@
+<Window
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:vm="using:ADToolbox.UI.ViewModels"
+	xmlns:models="using:ADToolbox.Core.Models"
+	x:Class="ADToolbox.UI.Views.LockedOutUsersWindow"
+	x:DataType="vm:LockedOutUsersWindowViewModel"
+	Width="900"
+	Height="620"
+	MinWidth="760"
+	MinHeight="500"
+	WindowStartupLocation="CenterOwner"
+	Title="Locked Out Users"
+	Icon="avares://ADToolbox/Assets/ADToolbox_Icon.ico">
+
+	<Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12" Margin="20">
+
+		<Border
+			Grid.Row="0"
+			BorderThickness="1"
+			CornerRadius="8"
+			Padding="12"
+			Background="{DynamicResource AdtCardBackgroundBrush}"
+			BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+			<StackPanel Spacing="6">
+				<TextBlock Text="Search Locked Users" FontSize="16" FontWeight="SemiBold" />
+				<TextBlock Text="{Binding LockedUsersCountText}" Classes="adt-muted" />
+				<TextBlock Text="{Binding SelectedCountText}" Classes="adt-instruction" />
+			</StackPanel>
+		</Border>
+
+		<StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+			<Button
+				Content="Refresh"
+				Click="Refresh_Click"
+				IsEnabled="{Binding !IsLoading}"
+				Padding="14,8"
+				Classes="adt-secondary" />
+		</StackPanel>
+
+		<Border
+			Grid.Row="2"
+			BorderThickness="1"
+			CornerRadius="8"
+			Padding="10"
+			Background="{DynamicResource AdtCardBackgroundBrush}"
+			BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+
+			<DataGrid
+				x:Name="LockedUsersGrid"
+				ItemsSource="{Binding LockedUsers}"
+				SelectedItem="{Binding SelectedLockedUser, Mode=TwoWay}"
+				SelectionMode="Extended"
+				SelectionChanged="LockedUsersGrid_SelectionChanged"
+				KeyDown="LockedUsersGrid_KeyDown"
+				AutoGenerateColumns="False"
+				IsReadOnly="True"
+				CanUserSortColumns="True"
+				HeadersVisibility="Column"
+				GridLinesVisibility="All"
+				RowHeight="30"
+				MinColumnWidth="120"
+				DoubleTapped="LockedUsersGrid_DoubleTapped"
+				ScrollViewer.HorizontalScrollBarVisibility="Auto"
+				ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+				<DataGrid.Columns>
+					<DataGridTextColumn Header="Display Name" Binding="{Binding DisplayName}" Width="2*" />
+					<DataGridTextColumn Header="Username (SAM)" Binding="{Binding SamAccountName}" Width="*" />
+					<DataGridTextColumn Header="Locked State" Binding="{Binding LockedStateText}" Width="*" />
+					<DataGridTextColumn Header="Locked Since" Binding="{Binding LockedSinceText}" Width="*" />
+				</DataGrid.Columns>
+			</DataGrid>
+		</Border>
+
+		<Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+			<TextBlock
+				Grid.Column="0"
+				Text="{Binding StatusMessage}"
+				Foreground="{Binding StatusColor}"
+				VerticalAlignment="Center"
+				TextWrapping="Wrap" />
+
+			<Button
+				Grid.Column="1"
+				Content="Unlock Selected Accounts"
+				Click="UnlockSelected_Click"
+				IsEnabled="{Binding CanUnlockSelected}"
+				Padding="14,8"
+				Classes="adt-primary" />
+
+			<Button
+				Grid.Column="2"
+				Content="Close"
+				Click="Close_Click"
+				Padding="14,8"
+				Classes="adt-secondary" />
+		</Grid>
+
+	</Grid>
+</Window>

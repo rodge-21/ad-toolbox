@@ -1,0 +1,220 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:ADToolbox.UI.ViewModels"
+    xmlns:models="using:ADToolbox.UI.Models"
+    x:Class="ADToolbox.UI.Views.MainWindow"
+    x:DataType="vm:MainWindowViewModel"
+    Width="580"
+    Height="520"
+    MinWidth="580"
+    MinHeight="520"
+    CanResize="False"
+    WindowStartupLocation="CenterScreen"
+    Title="AD Toolbox - Connection Manager"
+    Background="{DynamicResource AdtCardBackgroundBrush}"
+    Icon="avares://ADToolbox/Assets/ADToolbox_Icon.ico">
+
+    <StackPanel Orientation="Vertical" Spacing="0" VerticalAlignment="Stretch">
+        
+        <!-- Header Card -->
+        <Border
+            Background="{DynamicResource AdtCardBackgroundBrush}"
+            BorderBrush="{DynamicResource AdtAccentBorderBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="30,24,30,24">
+            <StackPanel Spacing="4">
+                <TextBlock
+                    Text="🌐 AD Toolbox"
+                    FontSize="20"
+                    FontWeight="SemiBold" />
+                <TextBlock
+                    Text="Connection Manager"
+                    FontSize="13"
+                    Classes="adt-muted" />
+            </StackPanel>
+        </Border>
+
+        <!-- Main Content Card -->
+        <Border
+            Background="{DynamicResource AdtCardBackgroundBrush}"
+            Padding="20"
+            VerticalAlignment="Stretch">
+            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
+
+                <!-- Top Section (Instruction + Connections) -->
+                <StackPanel Grid.Row="0" Spacing="12">
+
+                    <!-- Instruction -->
+                    <TextBlock
+                        Text="Select a saved connection"
+                        FontSize="13"
+                        FontWeight="SemiBold" />
+
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                        <TextBlock
+                            Grid.Column="0"
+                            Text="📂 Saved Connections"
+                            FontSize="12"
+                            Classes="adt-muted"
+                            FontWeight="SemiBold"
+                            VerticalAlignment="Center" />
+
+                        <Button
+                            Grid.Column="1"
+                            Height="32"
+                            MinWidth="110"
+                            Content="New Connection"
+                            FontSize="11"
+                            FontWeight="SemiBold"
+                            Click="AddConnection_Click"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Cursor="Hand"
+                            Classes="adt-secondary" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Border
+                            Grid.Column="0"
+                            BorderThickness="1"
+                            BorderBrush="{DynamicResource AdtAccentBorderBrush}"
+                            CornerRadius="4"
+                            Padding="0"
+                            Height="220"
+                            Background="{DynamicResource AdtDeepSurfaceBrush}">
+
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <ListBox
+                                    ItemsSource="{Binding ConnectionItems}"
+                                    SelectedItem="{Binding SelectedConnection}"
+                                    DoubleTapped="Connections_DoubleTapped"
+                                    Background="Transparent"
+                                    BorderThickness="0">
+
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate
+                                           x:DataType="models:ConnectionListItem">
+
+                                            <Border
+                                                BorderThickness="0,0,0,1"
+                                                BorderBrush="{DynamicResource AdtBorderBrush}"
+                                                Padding="10,4"
+                                                Opacity="0.95">
+
+                                                <Grid
+                                                    ColumnDefinitions="*">
+
+                                                    <StackPanel
+                                                        Grid.Column="0"
+                                                        Spacing="0">
+
+                                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                                            <TextBlock
+                                                                Text="{Binding Icon}"
+                                                                FontSize="14"
+                                                                Foreground="{DynamicResource AdtAccentBrush}" />
+                                                            <TextBlock
+                                                                Text="{Binding Name}"
+                                                                FontSize="12"
+                                                                FontWeight="SemiBold" />
+                                                        </StackPanel>
+
+                                                        <TextBlock
+                                                            Text="{Binding Subtitle}"
+                                                            FontSize="10"
+                                                            Classes="adt-muted" />
+
+                                                    </StackPanel>
+
+                                                </Grid>
+
+                                            </Border>
+
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+
+                                </ListBox>
+                            </ScrollViewer>
+
+                        </Border>
+
+                        <StackPanel
+                            Grid.Column="1"
+                            Spacing="8"
+                            VerticalAlignment="Center">
+                            <Button
+                                Content="▲"
+                                Width="36"
+                                Height="36"
+                                Command="{Binding MoveSelectedConnectionUpCommand}"
+                                IsEnabled="{Binding CanMoveUp}"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource AdtAccentBrush}"
+                                Background="Transparent"
+                                BorderBrush="{DynamicResource AdtAccentBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Cursor="Hand" />
+                            <Button
+                                Content="▼"
+                                Width="36"
+                                Height="36"
+                                Command="{Binding MoveSelectedConnectionDownCommand}"
+                                IsEnabled="{Binding CanMoveDown}"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource AdtAccentBrush}"
+                                Background="Transparent"
+                                BorderBrush="{DynamicResource AdtAccentBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Cursor="Hand" />
+                        </StackPanel>
+                    </Grid>
+
+                </StackPanel>
+
+                <!-- Spacer to push buttons to bottom -->
+                <Border Grid.Row="1" />
+
+                <!-- Bottom Section (Buttons) -->
+                <StackPanel Grid.Row="2" Spacing="10">
+
+                    <!-- Connect Button -->
+                    <Button
+                        Content="Connect"
+                        Click="Connect_Click"
+                        IsEnabled="{Binding CanConnect}"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Padding="16,10"
+                        Height="40"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        BorderThickness="0"
+                        CornerRadius="4"
+                        Cursor="Hand"
+                        Classes="adt-primary" />
+
+                    <Button
+                        Content="🗑"
+                        Width="44"
+                        Height="32"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        HorizontalAlignment="Right"
+                        Command="{Binding DeleteConnectionCommand}"
+                        IsEnabled="{Binding CanDeleteConnection}"
+                        ToolTip.Tip="Delete selected connection"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Cursor="Hand"
+                        Classes="adt-secondary" />
+
+                </StackPanel>
+            </Grid>
+        </Border>
+    </StackPanel>
+</Window>

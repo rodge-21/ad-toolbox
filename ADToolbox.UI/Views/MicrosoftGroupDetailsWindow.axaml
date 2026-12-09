@@ -1,0 +1,111 @@
+<Window
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:vm="using:ADToolbox.UI.ViewModels"
+	x:Class="ADToolbox.UI.Views.MicrosoftGroupDetailsWindow"
+	x:DataType="vm:MicrosoftGroupDetailsWindowViewModel"
+	Width="980"
+	Height="720"
+	MinWidth="840"
+	MinHeight="620"
+	WindowStartupLocation="CenterOwner"
+	Title="Microsoft Entra Group Details"
+	Background="{DynamicResource AdtWindowBackgroundBrush}"
+	Icon="avares://ADToolbox/Assets/ADToolbox_Icon.ico">
+
+	<Grid RowDefinitions="Auto,*,Auto" RowSpacing="12" Margin="20">
+		<Border
+			Grid.Row="0"
+			BorderThickness="1"
+			CornerRadius="8"
+			Padding="14"
+			Background="{DynamicResource AdtCardBackgroundBrush}"
+			BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+			<Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+				<TextBlock Grid.Row="0" Grid.Column="0" Text="Group Name" FontWeight="SemiBold" />
+				<TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding GroupNameText}" />
+
+				<TextBlock Grid.Row="1" Grid.Column="0" Text="Group Type" FontWeight="SemiBold" />
+				<TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding GroupTypeText}" />
+
+				<TextBlock Grid.Row="2" Grid.Column="0" Text="Description" FontWeight="SemiBold" />
+				<TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding DescriptionText}" TextWrapping="Wrap" />
+
+				<TextBlock Grid.Row="3" Grid.Column="0" Text="Mail Enabled" FontWeight="SemiBold" />
+				<TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Details.MailEnabledText}" />
+
+				<TextBlock Grid.Row="4" Grid.Column="0" Text="Security Enabled" FontWeight="SemiBold" />
+				<TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Details.SecurityEnabledText}" />
+
+				<TextBlock Grid.Row="5" Grid.Column="0" Text="Membership Count" FontWeight="SemiBold" />
+				<TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Details.MembershipCountText}" />
+			</Grid>
+		</Border>
+
+		<Border
+			Grid.Row="1"
+			BorderThickness="1"
+			CornerRadius="8"
+			Padding="12"
+			Background="{DynamicResource AdtCardBackgroundBrush}"
+			BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+			<Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
+				<TextBlock
+					Grid.Row="0"
+					Text="{Binding MembersHeaderText}"
+					FontSize="13"
+					FontWeight="SemiBold"
+					Foreground="#FF6A4FB3" />
+
+				<TextBox
+					Grid.Row="1"
+					Text="{Binding MemberSearchQuery, Mode=TwoWay}"
+					PlaceholderText="🔍 Search members..."
+					Padding="10,7" />
+
+				<DataGrid
+					Grid.Row="2"
+					x:Name="MembersGrid"
+					ItemsSource="{Binding FilteredMembers}"
+					SelectedItem="{Binding SelectedMember, Mode=TwoWay}"
+					DoubleTapped="MembersGrid_DoubleTapped"
+					AutoGenerateColumns="False"
+					IsReadOnly="True"
+					CanUserSortColumns="True"
+					HeadersVisibility="Column"
+					GridLinesVisibility="All"
+					RowHeight="30"
+					MinColumnWidth="120"
+					ScrollViewer.HorizontalScrollBarVisibility="Auto"
+					ScrollViewer.VerticalScrollBarVisibility="Auto">
+					<DataGrid.Columns>
+						<DataGridTextColumn Header="Display Name" Binding="{Binding DisplayName}" Width="2*" />
+						<DataGridTextColumn Header="User Principal Name" Binding="{Binding UserPrincipalName}" Width="2*" />
+						<DataGridTextColumn Header="Mail" Binding="{Binding Mail}" Width="2*" />
+					</DataGrid.Columns>
+				</DataGrid>
+
+				<TextBlock
+					Grid.Row="3"
+					Text="{Binding MemberSummaryText}"
+					Classes="adt-instruction" />
+			</Grid>
+		</Border>
+
+		<Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+			<TextBlock
+				Grid.Column="0"
+				Text="{Binding StatusMessage}"
+				VerticalAlignment="Center"
+				Classes="adt-instruction"
+				TextWrapping="Wrap" />
+
+			<Button
+				Grid.Column="1"
+				Content="Close"
+				Click="Close_Click"
+				Padding="14,8"
+				Classes="adt-secondary" />
+		</Grid>
+	</Grid>
+</Window>

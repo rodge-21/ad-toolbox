@@ -1,0 +1,276 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:ADToolbox.UI.ViewModels"
+    xmlns:models="using:ADToolbox.Core.Models"
+    x:Class="ADToolbox.UI.Views.ComputerManagementWindow"
+    x:DataType="vm:ComputerManagementWindowViewModel"
+    Width="900"
+    Height="700"
+    MinWidth="600"
+    MinHeight="500"
+    WindowStartupLocation="CenterScreen"
+    Title="Computer Management"
+    Icon="avares://ADToolbox/Assets/ADToolbox_Icon.ico"
+    KeyDown="Window_KeyDown">
+
+    <Grid
+        RowDefinitions="Auto,*,Auto"
+        ColumnDefinitions="*"
+        Margin="24">
+
+        <!-- Header with Actions Menu -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,24">
+
+            <StackPanel Grid.Column="0" Spacing="2">
+                <TextBlock
+                    Text="{Binding Computer.DisplayName}"
+                    FontSize="24"
+                    FontWeight="SemiBold" />
+                <TextBlock
+                    Text="{Binding Computer.SamAccountName}"
+                    FontSize="12"
+                    Opacity="0.6" />
+            </StackPanel>
+
+            <!-- Actions Menu Button -->
+            <Button
+                Grid.Column="1"
+                Content="Actions"
+                Padding="16,8"
+                Click="MenuButton_Click">
+
+                <Button.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Refresh Info" Click="Refresh_Click" />
+                    </ContextMenu>
+                </Button.ContextMenu>
+
+            </Button>
+
+        </Grid>
+
+        <!-- Main Content: Details (Left) + Actions (Right) -->
+        <Grid
+            Grid.Row="1"
+            ColumnDefinitions="*,280"
+            ColumnSpacing="16">
+
+            <!-- Computer Details Card (Left) - Scrollable -->
+            <Border
+                Grid.Column="0"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="0"
+                Background="{DynamicResource AdtCardBackgroundBrush}"
+                BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+
+                <ScrollViewer>
+                    <StackPanel Spacing="0">
+
+                        <!-- Status Badges -->
+                        <Border Padding="20" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <Border
+                                    Grid.Column="0"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Padding="12"
+                                    Background="{DynamicResource AdtAltCardBackgroundBrush}"
+                                    BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="Status" Opacity="0.6" FontSize="11" />
+                                        <TextBlock
+                                            Text="{Binding Computer.EnabledStatusText}"
+                                            FontSize="13"
+                                            FontWeight="SemiBold"
+                                            Foreground="{Binding Computer.EnabledBackground}" />
+                                    </StackPanel>
+                                </Border>
+
+
+                            </Grid>
+                        </Border>
+
+                        <!-- Basic Details -->
+                        <Border Padding="20" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Identity" FontSize="11" FontWeight="SemiBold" Opacity="0.7" />
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Display Name" Opacity="0.6" FontSize="10" />
+                                    <TextBlock Text="{Binding Computer.DisplayName}" FontSize="12" />
+                                </StackPanel>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Computer Name (SAM)" Opacity="0.6" FontSize="10" />
+                                    <TextBlock Text="{Binding Computer.SamAccountName}" FontSize="12" />
+                                </StackPanel>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Operating System" Opacity="0.6" FontSize="10" />
+                                    <TextBlock Text="{Binding Computer.OperatingSystem}" FontSize="12" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Directory and Dates Details -->
+                        <Border Padding="20" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Directory and Dates" FontSize="11" FontWeight="SemiBold" Opacity="0.7" />
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Created" Opacity="0.6" FontSize="10" />
+                                    <TextBlock Text="{Binding Computer.Created}" FontSize="11" />
+                                </StackPanel>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="DNS Host Name" Opacity="0.6" FontSize="10" />
+                                    <TextBlock Text="{Binding Computer.DNSHostName}" FontSize="11" />
+                                </StackPanel>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Last Bad Password Attempt" Opacity="0.6" FontSize="10" />
+                                    <TextBlock Text="{Binding Computer.LastBadPasswordAttempt}" FontSize="11" />
+                                </StackPanel>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Organization Unit" Opacity="0.6" FontSize="10" />
+                                    <TextBlock Text="{Binding CurrentOU}" FontSize="11" Opacity="0.7" TextWrapping="Wrap" />
+                                </StackPanel>
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Distinguished Name" Opacity="0.6" FontSize="10" />
+                                    <TextBlock Text="{Binding Computer.DistinguishedName}" FontSize="11" Opacity="0.7" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Group Memberships -->
+                        <Border Padding="20" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource AdtAccentBorderBrush}" IsVisible="{Binding Computer.MemberOf, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Group Memberships" FontSize="11" FontWeight="SemiBold" Opacity="0.7" />
+                                <TextBlock Text="{Binding Computer.MemberOf}" FontSize="10" TextWrapping="Wrap" Opacity="0.8" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- LAPS Details -->
+                        <Border Padding="20" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource AdtAccentBorderBrush}" IsVisible="{Binding Computer.LapsPassword, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="LAPS (Local Admin Password)" FontSize="11" FontWeight="SemiBold" Opacity="0.7" />
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Current Password" Opacity="0.6" FontSize="10" />
+                                    <TextBlock Text="{Binding Computer.LapsPassword}" FontSize="11" FontFamily="Courier New" />
+                                </StackPanel>
+
+                                <StackPanel Spacing="4" IsVisible="{Binding Computer.LapsPasswordExpiration, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                    <TextBlock Text="Password Expiration" Opacity="0.6" FontSize="10" />
+                                    <TextBlock Text="{Binding Computer.LapsPasswordExpiration}" FontSize="11" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <!-- Security Features -->
+                        <Border Padding="20" IsVisible="{Binding Computer.BitLockerStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <StackPanel Spacing="12">
+                                <TextBlock Text="Security" FontSize="11" FontWeight="SemiBold" Opacity="0.7" />
+
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="BitLocker Status" Opacity="0.6" FontSize="10" />
+                                    <TextBlock Text="{Binding Computer.BitLockerStatus}" FontSize="12" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </ScrollViewer>
+
+            </Border>
+
+            <!-- Actions Card (Right) -->
+            <Border
+                Grid.Column="1"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="16"
+                Background="{DynamicResource AdtAltCardBackgroundBrush}"
+                BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+
+                <StackPanel Spacing="12">
+
+                    <TextBlock
+                        Text="Actions"
+                        FontSize="14"
+                        FontWeight="SemiBold" />
+
+                    <!-- Status Message -->
+                    <Border
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="12"
+                        Background="{DynamicResource AdtAltCardBackgroundBrush}"
+                        BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+                        <TextBlock
+                            Text="{Binding StatusMessage}"
+                            FontSize="11"
+                            Foreground="{Binding StatusColor}"
+                            TextWrapping="Wrap" />
+                    </Border>
+
+                    <!-- Operation In Progress -->
+                    <TextBlock
+                        Text="{Binding OperationInProgress}"
+                        FontSize="12"
+                        Opacity="0.7"
+                        IsVisible="{Binding IsOperating}" />
+
+                    <!-- Buttons -->
+                    <Button
+                        Content="▶ Move Computer"
+                        Click="MoveComputer_Click"
+                        Padding="12,10"
+                        HorizontalAlignment="Stretch"
+                        FontSize="12"
+                        IsEnabled="{Binding !IsOperating}" />
+
+                    <Separator Margin="0,4" />
+
+                    <Button
+                        Content="✓ Enable Computer"
+                        Click="EnableComputer_Click"
+                        Padding="12,10"
+                        HorizontalAlignment="Stretch"
+                        FontSize="12"
+                        IsVisible="{Binding CanEnable}"
+                        IsEnabled="{Binding !IsOperating}" />
+
+                    <Button
+                        Content="✗ Disable Computer"
+                        Click="DisableComputer_Click"
+                        Padding="12,10"
+                        HorizontalAlignment="Stretch"
+                        FontSize="12"
+                        IsVisible="{Binding CanDisable}"
+                        IsEnabled="{Binding !IsOperating}" />
+
+                </StackPanel>
+
+            </Border>
+
+        </Grid>
+
+        <!-- Status Bar -->
+        <Border
+            Grid.Row="2"
+            BorderThickness="0,1,0,0"
+            BorderBrush="{DynamicResource AdtWarningBrush}"
+            Padding="0,16,0,0">
+            <TextBlock
+                Text="{Binding CurrentOU, StringFormat='Current OU: {0}'}"
+                FontSize="11"
+                Opacity="0.6" />
+        </Border>
+
+    </Grid>
+
+</Window>

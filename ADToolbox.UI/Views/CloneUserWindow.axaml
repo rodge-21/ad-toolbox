@@ -1,0 +1,183 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:ADToolbox.UI.ViewModels"
+    x:Class="ADToolbox.UI.Views.CloneUserWindow"
+    x:DataType="vm:CloneUserWindowViewModel"
+    Width="900"
+    Height="700"
+    MinWidth="800"
+    MinHeight="600"
+    WindowStartupLocation="CenterOwner"
+    Title="Clone User"
+    Icon="avares://ADToolbox/Assets/ADToolbox_Icon.ico">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="20" ColumnDefinitions="250,*">
+
+        <!-- Source Info -->
+        <Border
+            Grid.Row="0"
+            Grid.ColumnSpan="2"
+            BorderThickness="1"
+            CornerRadius="6"
+            Padding="12"
+            Margin="0,0,0,16"
+            Background="{DynamicResource AdtCardBackgroundBrush}"
+            BorderBrush="{DynamicResource AdtBorderBrush}">
+
+            <StackPanel Spacing="8">
+                <TextBlock Text="Clone User Configuration" FontSize="14" FontWeight="SemiBold" />
+                <Grid ColumnDefinitions="120,*" ColumnSpacing="12">
+                    <TextBlock Grid.Column="0" Text="Source User:" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1" Text="{Binding SourceUsername}" Foreground="{DynamicResource AdtAccentBrush}" />
+                </Grid>
+            </StackPanel>
+
+        </Border>
+
+        <!-- Left Panel: Options -->
+        <Border
+            Grid.Row="1"
+            Grid.RowSpan="2"
+            Grid.Column="0"
+            BorderThickness="1"
+            CornerRadius="6"
+            Padding="12"
+            Margin="0,0,8,0"
+            Background="{DynamicResource AdtAltCardBackgroundBrush}"
+            BorderBrush="{DynamicResource AdtBorderBrush}">
+
+            <StackPanel Spacing="12">
+
+                <TextBlock Text="Target User" FontSize="12" FontWeight="SemiBold" />
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Display Name:" FontSize="11" Opacity="0.7" />
+                    <TextBox
+                        Text="{Binding TargetDisplayName, Mode=TwoWay}"
+                        PlaceholderText="e.g., John Smith"
+                        Padding="8,6" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="SAM Account Name:" FontSize="11" Opacity="0.7" />
+                    <TextBox
+                        Text="{Binding TargetSamAccountName, Mode=TwoWay}"
+                        PlaceholderText="e.g., jsmith"
+                        Padding="8,6" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Email Address:" FontSize="11" Opacity="0.7" />
+                    <TextBox
+                        Text="{Binding TargetEmail, Mode=TwoWay}"
+                        PlaceholderText="e.g., jsmith@domain.local"
+                        Padding="8,6" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="First Name:" FontSize="11" Opacity="0.7" />
+                    <TextBox
+                        Text="{Binding TargetFirstName, Mode=TwoWay}"
+                        PlaceholderText="John"
+                        Padding="8,6" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Last Name:" FontSize="11" Opacity="0.7" />
+                    <TextBox
+                        Text="{Binding TargetLastName, Mode=TwoWay}"
+                        PlaceholderText="Smith"
+                        Padding="8,6" />
+                </StackPanel>
+
+                <Separator Background="{DynamicResource AdtBorderBrush}" Margin="0,4" />
+
+                <TextBlock Text="Clone Options" FontSize="12" FontWeight="SemiBold" />
+
+                <CheckBox 
+                    Content="Group Memberships" 
+                    Margin="0,4" 
+                    IsChecked="{Binding IsGroupMembershipsSelected, Mode=TwoWay}" />
+                
+                <CheckBox 
+                    Content="Manager" 
+                    Margin="0,4" 
+                    IsChecked="{Binding IsManagerSelected, Mode=TwoWay}" />
+                
+                <CheckBox 
+                    Content="Job Description" 
+                    Margin="0,4" 
+                    IsChecked="{Binding IsJobDescriptionSelected, Mode=TwoWay}" />
+                
+                <CheckBox 
+                    Content="Department" 
+                    Margin="0,4" 
+                    IsChecked="{Binding IsDepartmentSelected, Mode=TwoWay}" />
+
+                <CheckBox 
+                    Content="Require password change at next logon" 
+                    Margin="0,4" 
+                    IsChecked="{Binding RequirePasswordChangeAtLogon, Mode=TwoWay}" />
+
+            </StackPanel>
+
+        </Border>
+
+        <!-- Right Panel: PowerShell Terminal Output -->
+        <Border
+            Grid.Row="1"
+            Grid.RowSpan="2"
+            Grid.Column="1"
+            BorderThickness="1"
+            CornerRadius="6"
+            Padding="0"
+            Background="{DynamicResource AdtDeepSurfaceBrush}"
+            BorderBrush="{DynamicResource AdtSuccessBrush}">
+
+            <ScrollViewer>
+                <TextBlock
+                    Text="{Binding PSCommandOutput}"
+                    FontFamily="Cascadia Mono"
+                    FontSize="11"
+                    Foreground="{DynamicResource AdtSuccessTextBrush}"
+                    TextWrapping="Wrap"
+                    Margin="12"
+                    LineHeight="16" />
+            </ScrollViewer>
+
+        </Border>
+
+        <!-- Action Buttons -->
+        <StackPanel
+            Grid.Row="3"
+            Grid.ColumnSpan="2"
+            Orientation="Horizontal"
+            Spacing="8"
+            HorizontalAlignment="Right"
+            Margin="0,16,0,0">
+
+            <Button
+                Content="Cancel"
+                Click="Cancel_Click"
+                Padding="16,8"
+                IsEnabled="{Binding !IsExecuting}" />
+
+            <Button
+                Content="✓ Execute Clone"
+                Command="{Binding ExecuteCloneCommand}"
+                Padding="16,8"
+                Background="{DynamicResource AdtSuccessBrush}"
+                IsEnabled="{Binding !IsExecuting}" />
+
+            <Button
+                Content="📋 Copy Password"
+                Click="CopyPassword_Click"
+                Padding="16,8"
+                IsVisible="{Binding CanCopyClonedPassword}" />
+
+        </StackPanel>
+
+    </Grid>
+
+</Window>

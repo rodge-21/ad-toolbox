@@ -1,0 +1,387 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:ADToolbox.UI.ViewModels"
+    xmlns:local="using:ADToolbox.Core.Services"
+    x:Class="ADToolbox.UI.Views.MoveUserWindow"
+    x:DataType="vm:MoveUserWindowViewModel"
+    Width="700"
+    Height="700"
+    MinWidth="600"
+    MinHeight="600"
+    WindowStartupLocation="CenterScreen"
+    Title="Move User/Computer"
+    Icon="avares://ADToolbox/Assets/ADToolbox_Icon.ico">
+
+    <Window.Styles>
+        <Style Selector="Button.ouRowButton">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+
+        <Style Selector="Button.ouRowButton:pointerover">
+            <Setter Property="Background" Value="{DynamicResource AdtSubtleAccentBackgroundBrush}" />
+        </Style>
+
+        <Style Selector="Button.ouRowButton:pressed">
+            <Setter Property="Background" Value="{DynamicResource AdtAccentBrush}" />
+        </Style>
+    </Window.Styles>
+
+    <Grid
+        RowDefinitions="Auto,Auto,Auto,*,Auto,Auto"
+        ColumnDefinitions="*"
+        Margin="24">
+
+        <!-- Header -->
+        <Border
+            Grid.Row="0"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="16"
+            Margin="0,0,0,16"
+            Background="{DynamicResource AdtCardBackgroundBrush}"
+            BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+
+            <StackPanel Spacing="8">
+
+                <TextBlock
+                    Text="{Binding Username}"
+                    FontSize="18"
+                    FontWeight="SemiBold" />
+
+                <StackPanel Spacing="4">
+
+                    <TextBlock
+                        Text="Current Location:"
+                        Opacity="0.7"
+                        FontSize="12" />
+
+                    <Border
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="8"
+                        Background="{DynamicResource AdtDeepSurfaceBrush}"
+                        BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+
+                        <TextBlock
+                            Text="{Binding CurrentOU}"
+                            FontFamily="Courier New"
+                            FontSize="11"
+                            Foreground="{DynamicResource AdtAccentBrush}"
+                            TextWrapping="Wrap" />
+
+                    </Border>
+
+                </StackPanel>
+
+            </StackPanel>
+
+        </Border>
+
+        <!-- Search Box -->
+        <TextBlock
+            Grid.Row="1"
+            Text="Search OU"
+            FontSize="14"
+            FontWeight="SemiBold"
+            Margin="0,0,0,8" />
+
+        <TextBox
+            Grid.Row="2"
+            PlaceholderText="Where to move user... (search OU)"
+            Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+            Padding="12,10"
+            FontSize="12"
+            Margin="0,0,0,12" />
+
+        <!-- Loading Indicator -->
+        <Border
+            Grid.Row="3"
+            BorderThickness="1"
+            CornerRadius="6"
+            Padding="20"
+            Background="{DynamicResource AdtAltCardBackgroundBrush}"
+            BorderBrush="{DynamicResource AdtAccentBorderBrush}"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            IsVisible="{Binding IsLoading}">
+
+            <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+
+                <TextBlock
+                    Text="⟳"
+                    FontSize="32"
+                    Foreground="{DynamicResource AdtAccentBrush}"
+                    TextAlignment="Center" />
+
+                <TextBlock
+                    Text="Loading organizational units..."
+                    FontSize="12"
+                    TextAlignment="Center" />
+
+            </StackPanel>
+
+        </Border>
+
+        <!-- OU List (Flat view, sorted hierarchically) -->
+        <Border
+            Grid.Row="3"
+            BorderThickness="1"
+            CornerRadius="6"
+            Background="{DynamicResource AdtCardBackgroundBrush}"
+            BorderBrush="{DynamicResource AdtAccentBorderBrush}"
+            IsVisible="{Binding !IsSearching}"
+            Padding="8">
+
+            <ScrollViewer>
+
+                <ItemsControl
+                    ItemsSource="{Binding AllOUs}"
+                    Name="OUTreeView">
+
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+
+                            <Border
+                                BorderThickness="0,0,0,1"
+                                BorderBrush="{DynamicResource AdtBorderBrush}"
+                                Padding="8,8"
+                                Margin="0"
+                                Cursor="Hand">
+
+                                <Button
+                                    Classes="ouRowButton"
+                                    Content="{Binding DisplayPath}"
+                                    Click="SelectOU_Click"
+                                    DoubleTapped="SelectOU_DoubleClick"
+                                    Tag="{Binding DistinguishedName}"
+                                    Foreground="{DynamicResource AdtTextBrush}"
+                                    FontSize="11">
+
+                                    <ToolTip.Tip>
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Text="Click to select this OU" />
+                                            <TextBlock
+                                                Text="{Binding DistinguishedName}"
+                                                FontFamily="Courier New"
+                                                FontSize="10"
+                                                Foreground="{DynamicResource AdtMutedTextBrush}" />
+                                        </StackPanel>
+                                    </ToolTip.Tip>
+
+                                </Button>
+
+                            </Border>
+
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+
+                </ItemsControl>
+
+            </ScrollViewer>
+
+        </Border>
+
+        <!-- OU Search Results (Flat List) with No Results Message -->
+        <Border
+            Grid.Row="3"
+            BorderThickness="1"
+            CornerRadius="6"
+            Background="{DynamicResource AdtCardBackgroundBrush}"
+            BorderBrush="{DynamicResource AdtAccentBorderBrush}"
+            IsVisible="{Binding IsSearching}"
+            Padding="0">
+
+            <Grid RowDefinitions="*">
+
+                <!-- Results Found -->
+                <ScrollViewer
+                    IsVisible="{Binding HasSearchResults}">
+
+                    <ItemsControl
+                        ItemsSource="{Binding SearchResults}"
+                        Name="SearchResultsView"
+                        Padding="8">
+
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+
+                            <Border
+                                BorderThickness="0,0,0,1"
+                                BorderBrush="{DynamicResource AdtBorderBrush}"
+                                Padding="8,12"
+                                Margin="0"
+                                Cursor="Hand">
+
+                                <Button
+                                    Classes="ouRowButton"
+                                    Content="{Binding DisplayPath}"
+                                    Click="SelectOU_Click"
+                                    DoubleTapped="SelectOU_DoubleClick"
+                                    Tag="{Binding DistinguishedName}"
+                                    Foreground="{DynamicResource AdtTextBrush}"
+                                    FontSize="11">
+
+                                    <ToolTip.Tip>
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Text="Click to select this OU" />
+                                            <TextBlock
+                                                Text="{Binding DistinguishedName}"
+                                                FontFamily="Courier New"
+                                                FontSize="10"
+                                                Foreground="{DynamicResource AdtMutedTextBrush}" />
+                                        </StackPanel>
+                                    </ToolTip.Tip>
+
+                                </Button>
+
+                            </Border>
+
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+
+                    </ItemsControl>
+
+                </ScrollViewer>
+
+                <!-- No Results Message -->
+                <StackPanel
+                    Orientation="Vertical"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    Spacing="12"
+                    Margin="24"
+                    IsVisible="{Binding HasNoSearchResults}">
+
+                    <TextBlock
+                        Text="📭"
+                        FontSize="48"
+                        Foreground="{DynamicResource AdtInstructionTextBrush}"
+                        TextAlignment="Center" />
+
+                    <TextBlock
+                        Text="No OUs found"
+                        FontSize="14"
+                        Foreground="{DynamicResource AdtMutedTextBrush}"
+                        TextAlignment="Center"
+                        FontWeight="SemiBold" />
+
+                    <TextBlock
+                        Text="Try a different search term"
+                        FontSize="11"
+                        Foreground="{DynamicResource AdtInstructionTextBrush}"
+                        TextAlignment="Center" />
+
+                </StackPanel>
+
+            </Grid>
+
+        </Border>
+
+        <!-- Target OU Selection -->
+        <Border
+            Grid.Row="4"
+            BorderThickness="1"
+            CornerRadius="6"
+            Padding="12"
+            Background="{DynamicResource AdtSuccessBackgroundBrush}"
+            BorderBrush="{DynamicResource AdtSuccessBrush}"
+            Margin="0,12,0,0">
+
+            <StackPanel Spacing="6">
+
+                <TextBlock
+                    Text="→ Target OU:"
+                    FontSize="11"
+                    FontWeight="SemiBold"
+                    Foreground="{DynamicResource AdtSuccessTextBrush}" />
+
+                <Border
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="8"
+                    Background="{DynamicResource AdtDeepSurfaceBrush}"
+                    BorderBrush="{DynamicResource AdtSuccessBrush}">
+
+                    <TextBlock
+                        Text="{Binding TargetOUDisplay, FallbackValue='(none selected)'}"
+                        FontFamily="Courier New"
+                        FontSize="10"
+                        Foreground="{DynamicResource AdtAccentBrush}"
+                        TextWrapping="Wrap"
+                        MaxHeight="60" />
+
+                </Border>
+
+            </StackPanel>
+
+        </Border>
+
+        <!-- Status Message + Buttons -->
+        <StackPanel
+            Grid.Row="5"
+            Spacing="12"
+            Margin="0,8,0,0">
+
+            <!-- Status Message -->
+            <TextBlock
+                Text="{Binding StatusMessage}"
+                Foreground="{Binding StatusColor}"
+                Opacity="0.9"
+                TextWrapping="Wrap"
+                FontSize="11"
+                MinHeight="16" />
+
+            <!-- Buttons -->
+            <StackPanel
+                Orientation="Horizontal"
+                Spacing="12"
+                HorizontalAlignment="Right">
+
+                <Button
+                    Content="✗ Cancel"
+                    Click="Cancel_Click"
+                    Padding="16,10"
+                    FontSize="12"
+                    Foreground="{DynamicResource AdtTextBrush}"
+                    BorderBrush="{DynamicResource AdtAccentBorderBrush}"
+                    BorderThickness="1"
+                    IsVisible="{Binding !MoveCompleted}"
+                    Cursor="Hand"
+                    Classes="adt-secondary" />
+
+                <Button
+                    Content="✓ Move User"
+                    Click="Move_Click"
+                    Padding="16,10"
+                    Background="{DynamicResource AdtAccentBrush}"
+                    Foreground="{DynamicResource AdtAccentForegroundBrush}"
+                    FontSize="12"
+                    FontWeight="SemiBold"
+                    IsEnabled="{Binding !IsMoving}"
+                    IsVisible="{Binding !MoveCompleted}"
+                    Cursor="Hand" />
+
+                <Button
+                    Content="✓ Done"
+                    Click="Cancel_Click"
+                    Padding="16,10"
+                    Background="{DynamicResource AdtAccentBrush}"
+                    Foreground="{DynamicResource AdtAccentForegroundBrush}"
+                    FontSize="12"
+                    FontWeight="SemiBold"
+                    IsVisible="{Binding MoveCompleted}"
+                    Cursor="Hand" />
+
+            </StackPanel>
+
+        </StackPanel>
+
+    </Grid>
+
+</Window>

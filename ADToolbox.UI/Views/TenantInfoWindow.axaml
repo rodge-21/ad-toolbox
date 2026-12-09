@@ -1,0 +1,42 @@
+<Window
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:models="using:ADToolbox.Core.Models"
+	x:Class="ADToolbox.UI.Views.TenantInfoWindow"
+	Width="520"
+	Height="380"
+	CanResize="False"
+	WindowStartupLocation="CenterOwner"
+	Title="Microsoft 365 Tenant"
+	Icon="avares://ADToolbox/Assets/ADToolbox_Icon.ico">
+
+	<Border Margin="20" Padding="16" CornerRadius="8" Background="{DynamicResource AdtCardBackgroundBrush}" BorderBrush="{DynamicResource AdtAccentBorderBrush}" BorderThickness="1">
+		<StackPanel Spacing="12">
+			<TextBlock Text="☁ Microsoft 365 Tenant" FontSize="18" FontWeight="SemiBold" />
+
+			<Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="10">
+				<TextBlock Grid.Row="0" Grid.Column="0" Text="Tenant Name:" FontWeight="SemiBold" />
+				<TextBlock Grid.Row="0" Grid.Column="1" x:Name="TenantNameText" TextWrapping="Wrap" />
+
+				<TextBlock Grid.Row="1" Grid.Column="0" Text="Tenant ID:" FontWeight="SemiBold" />
+				<TextBlock Grid.Row="1" Grid.Column="1" x:Name="TenantIdText" TextWrapping="Wrap" />
+
+				<TextBlock Grid.Row="2" Grid.Column="0" Text="Verified Domains:" FontWeight="SemiBold" />
+				<ItemsControl Grid.Row="2" Grid.Column="1" x:Name="DomainsList">
+					<ItemsControl.ItemTemplate>
+						<DataTemplate x:DataType="x:String">
+							<TextBlock Text="{Binding .}" />
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
+			</Grid>
+
+			<TextBlock
+				Text="Phase 1: Tenant authentication and info retrieval only."
+				FontSize="11"
+				Classes="adt-instruction" />
+
+			<Button Content="Close" HorizontalAlignment="Right" Width="90" Click="Close_Click" Classes="adt-secondary" />
+		</StackPanel>
+	</Border>
+</Window>

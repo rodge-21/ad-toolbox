@@ -1,0 +1,185 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:ADToolbox.UI.ViewModels"
+    xmlns:cv="using:ADToolbox.UI.Converters"
+    x:Class="ADToolbox.UI.Views.ConnectWindow"
+    x:DataType="vm:ConnectWindowViewModel"
+    Width="580"
+    Height="500"
+    CanResize="False"
+    WindowStartupLocation="CenterScreen"
+    Title="AD Toolbox - Connection Manager"
+    Background="{DynamicResource AdtWindowBackgroundBrush}"
+    Icon="avares://ADToolbox/Assets/ADToolbox_Icon.ico">
+
+    <Window.Resources>
+        <cv:StatusToColorConverter x:Key="StatusToColorConverter" />
+        <cv:StatusToBackgroundColorConverter x:Key="StatusToBackgroundColorConverter" />
+        <cv:StatusToTextColorConverter x:Key="StatusToTextColorConverter" />
+    </Window.Resources>
+
+    <StackPanel Orientation="Vertical" Spacing="0" VerticalAlignment="Stretch">
+        <!-- Header Card -->
+        <Border
+            Background="{DynamicResource AdtCardBackgroundBrush}"
+            BorderBrush="{DynamicResource AdtAccentBorderBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="30,20,30,20">
+            <StackPanel Spacing="4">
+                <TextBlock
+                    Text="🔐 Active Directory Connection"
+                    FontSize="18"
+                    FontWeight="SemiBold" />
+                <TextBlock
+                    Text="{Binding Domain, StringFormat='Domain: {0}'}"
+                    FontSize="12"
+                    Classes="adt-muted" />
+            </StackPanel>
+        </Border>
+
+        <!-- Form Card -->
+        <Border
+            Background="{DynamicResource AdtCardBackgroundBrush}"
+            Padding="30">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*,Auto" RowSpacing="16">
+
+                <!-- Username Section -->
+                <StackPanel Grid.Row="0" Spacing="6">
+                    <TextBlock
+                        Text="👤 Username"
+                        FontSize="12"
+                        FontWeight="SemiBold" />
+                    <TextBox
+                        x:Name="UsernameBox"
+                        PlaceholderText="DOMAIN\username or username@domain.com"
+                        Text="{Binding Username}"
+                        Padding="12,10"
+                        BorderThickness="1"
+                        BorderBrush="{DynamicResource AdtBorderBrush}"
+                        CornerRadius="4"
+                        IsEnabled="{Binding !IsAuthenticating}">
+                        <ToolTip.Tip>
+                            <StackPanel>
+                                <TextBlock Text="Preferred:" FontWeight="SemiBold" />
+                                <TextBlock Text="DOMAIN\username" />
+                                <Separator Margin="0,6" />
+                                <TextBlock Text="Also accepted:" FontWeight="SemiBold" />
+                                <TextBlock Text="username@domain.com" />
+                            </StackPanel>
+                        </ToolTip.Tip>
+                    </TextBox>
+                </StackPanel>
+
+                <!-- Password Section -->
+                <StackPanel Grid.Row="1" Spacing="6">
+                    <TextBlock
+                        Text="🔑 Password"
+                        FontSize="12"
+                        FontWeight="SemiBold" />
+                    <TextBox
+                        x:Name="PasswordBox"
+                        PlaceholderText="Enter your password"
+                        PasswordChar="•"
+                        Text="{Binding Password}"
+                        Padding="12,10"
+                        BorderThickness="1"
+                        BorderBrush="{DynamicResource AdtBorderBrush}"
+                        CornerRadius="4"
+                        KeyDown="Password_KeyDown"
+                        IsEnabled="{Binding !IsAuthenticating}" />
+                </StackPanel>
+
+                <!-- CAPS LOCK Warning -->
+                <Border
+                    Grid.Row="2"
+                    x:Name="CapsLockWarningBorder"
+                    Background="{DynamicResource AdtWarningBackgroundBrush}"
+                    BorderBrush="{DynamicResource AdtWarningBrush}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="10,8"
+                    IsVisible="False">
+                    <TextBlock
+                        Text="⚠ CAPS LOCK is on"
+                        Foreground="{DynamicResource AdtWarningTextBrush}"
+                        FontSize="12"
+                        FontWeight="SemiBold" />
+                </Border>
+
+                <!-- Status Message / Loading -->
+                <Border
+                    Grid.Row="3"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="12"
+                    Background="{Binding Status, Converter={StaticResource StatusToBackgroundColorConverter}}"
+                    BorderBrush="{Binding Status, Converter={StaticResource StatusToColorConverter}}">
+                    <TextBlock
+                        Text="{Binding Status}"
+                        TextWrapping="Wrap"
+                        FontSize="11"
+                        Foreground="{Binding Status, Converter={StaticResource StatusToTextColorConverter}}" />
+                </Border>
+
+                <!-- Remember Me Checkbox and Forget Button -->
+                <Grid Grid.Row="4" ColumnDefinitions="*,Auto">
+                    <CheckBox
+                        Grid.Column="0"
+                        Content="Remember credentials for this domain"
+                        IsChecked="{Binding RememberCredentials}"
+                        FontSize="11"
+                        ToolTip.Tip="Credentials are securely saved in Windows Credential Manager and will be auto-filled when you select this domain again.">
+                    </CheckBox>
+                    <Button
+                        Grid.Column="1"
+                        Content="Forget"
+                        Click="ForgetCredentials_Click"
+                        Padding="12,4"
+                        FontSize="10"
+                        Background="{DynamicResource AdtDangerBrush}"
+                        Foreground="{DynamicResource AdtAccentForegroundBrush}"
+                        BorderThickness="0"
+                        CornerRadius="3"
+                        Cursor="Hand"
+                        Margin="12,0,0,0"
+                        ToolTip.Tip="Remove saved credentials from Windows Credential Manager" />
+                </Grid>
+
+                <!-- Spacer -->
+                <Grid Grid.Row="5" />
+
+                <!-- Buttons -->
+                <StackPanel
+                    Grid.Row="6"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Spacing="12">
+                    <Button
+                        Content="Connect"
+                        Click="Connect_Click"
+                        IsEnabled="{Binding CanConnect}"
+                        Padding="24,10"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        BorderThickness="0"
+                        CornerRadius="4"
+                        Cursor="Hand"
+                        Classes="adt-primary" />
+                    <Button
+                        Content="Cancel"
+                        Click="Cancel_Click"
+                        Padding="24,10"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Cursor="Hand"
+                        Classes="adt-secondary" />
+                </StackPanel>
+
+            </Grid>
+        </Border>
+    </StackPanel>
+
+</Window>

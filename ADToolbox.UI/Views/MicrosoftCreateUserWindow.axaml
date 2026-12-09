@@ -1,0 +1,323 @@
+<Window
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:vm="using:ADToolbox.UI.ViewModels"
+	xmlns:core="using:ADToolbox.Core.Models"
+	x:Class="ADToolbox.UI.Views.MicrosoftCreateUserWindow"
+	x:DataType="vm:MicrosoftCreateUserWindowViewModel"
+	Width="1060"
+	Height="780"
+	MinWidth="920"
+	MinHeight="700"
+	WindowStartupLocation="CenterOwner"
+	Title="{Binding WindowTitle}"
+	Background="{DynamicResource AdtWindowBackgroundBrush}"
+	Icon="avares://ADToolbox/Assets/ADToolbox_Icon.ico">
+
+	<Grid RowDefinitions="Auto,*,Auto" RowSpacing="12" Margin="20">
+		<Border
+			Grid.Row="0"
+			BorderThickness="1"
+			CornerRadius="8"
+			Padding="12"
+			Background="{DynamicResource AdtCardBackgroundBrush}"
+			BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+				<StackPanel Spacing="4" Grid.Column="0">
+					<TextBlock Text="➕ Create Microsoft Entra User" FontSize="16" FontWeight="SemiBold" />
+					<TextBlock Text="{Binding StepTitle}" Classes="adt-muted" />
+				</StackPanel>
+			</Grid>
+		</Border>
+
+		<ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+			<StackPanel Spacing="12">
+
+				<Border
+					BorderThickness="1"
+					CornerRadius="8"
+					Padding="12"
+					Background="{DynamicResource AdtCardBackgroundBrush}"
+					BorderBrush="{DynamicResource AdtAccentBorderBrush}"
+					IsVisible="{Binding IsStepIdentity}">
+					<StackPanel Spacing="12">
+						<TextBlock Text="* Required Fields" Classes="adt-instruction" />
+						<TextBlock Text="User Type" FontWeight="SemiBold" />
+						<StackPanel Orientation="Horizontal" Spacing="16">
+							<RadioButton Content="Member" IsChecked="{Binding IsMemberUserType}" GroupName="UserType" />
+							<RadioButton Content="Guest (Upcoming)" IsChecked="{Binding IsGuestUserType}" GroupName="UserType" />
+						</StackPanel>
+						<TextBlock Text="{Binding GuestPreviewMessage}" Classes="adt-instruction" IsVisible="{Binding IsGuestUserType}" />
+
+						<Grid ColumnDefinitions="180,*,180,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+							<TextBlock Grid.Row="0" Grid.Column="0" Text="First Name *" VerticalAlignment="Center" />
+							<TextBox Grid.Row="0" Grid.Column="1" Text="{Binding FirstName}" IsEnabled="{Binding CanEdit}" />
+
+							<TextBlock Grid.Row="0" Grid.Column="2" Text="Last Name *" VerticalAlignment="Center" />
+							<TextBox Grid.Row="0" Grid.Column="3" Text="{Binding LastName}" IsEnabled="{Binding CanEdit}" />
+
+							<TextBlock Grid.Row="1" Grid.Column="0" Text="Display Name *" VerticalAlignment="Center" />
+							<TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding DisplayName}" IsEnabled="{Binding CanEdit}" />
+
+							<TextBlock Grid.Row="2" Grid.Column="0" Text="Username *" VerticalAlignment="Center" />
+							<TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Username}" IsEnabled="{Binding CanEdit}" />
+
+							<TextBlock Grid.Row="2" Grid.Column="2" Text="Domain *" VerticalAlignment="Center" />
+							<ComboBox
+								Grid.Row="2"
+								Grid.Column="3"
+								ItemsSource="{Binding VerifiedDomains}"
+								SelectedItem="{Binding SelectedDomain}"
+								IsEnabled="{Binding CanEdit}">
+								<ComboBox.ItemTemplate>
+									<DataTemplate x:DataType="core:MicrosoftEntraVerifiedDomainInfo">
+										<TextBlock Text="{Binding Name}" />
+									</DataTemplate>
+								</ComboBox.ItemTemplate>
+							</ComboBox>
+
+							<TextBlock Grid.Row="3" Grid.Column="0" Text="Constructed UPN" VerticalAlignment="Center" />
+							<TextBox Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding ConstructedUserPrincipalName}" IsReadOnly="True" />
+
+							<TextBlock Grid.Row="4" Grid.Column="0" Text="Mail Nickname" VerticalAlignment="Center" />
+							<TextBox Grid.Row="4" Grid.Column="1" Text="{Binding MailNickname}" IsEnabled="{Binding CanEditMailNickname}" />
+							<CheckBox Grid.Row="4" Grid.Column="2" Grid.ColumnSpan="2" Content="Derive from username" IsChecked="{Binding DeriveMailNicknameFromUsername}" IsEnabled="{Binding CanEdit}" />
+
+							<TextBlock Grid.Row="5" Grid.Column="0" Text="Initial Password *" VerticalAlignment="Center" />
+							<TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Password}" PasswordChar="{Binding PasswordChar}" IsEnabled="{Binding CanEdit}" />
+							<TextBlock Grid.Row="5" Grid.Column="2" Text="Confirm Password *" VerticalAlignment="Center" />
+							<TextBox Grid.Row="5" Grid.Column="3" Text="{Binding ConfirmPassword}" PasswordChar="{Binding PasswordChar}" IsEnabled="{Binding CanEdit}" />
+						</Grid>
+
+						<StackPanel Orientation="Horizontal" Spacing="16">
+							<CheckBox Content="Require password change at next sign-in" IsChecked="{Binding RequirePasswordChangeAtNextSignIn}" IsEnabled="{Binding CanEdit}" />
+							<CheckBox Content="Account enabled" IsChecked="{Binding AccountEnabled}" IsEnabled="{Binding CanEdit}" />
+						</StackPanel>
+
+						<StackPanel Orientation="Horizontal" Spacing="8">
+							<Button Content="Generate Password" Command="{Binding GeneratePasswordCommand}" IsEnabled="{Binding CanEdit}" Classes="adt-secondary" />
+							<Button Content="Copy Password" Command="{Binding CopyPasswordCommand}" IsEnabled="{Binding CanEdit}" Classes="adt-secondary" />
+							<CheckBox Content="Show Password" IsChecked="{Binding ShowPasswords}" IsEnabled="{Binding CanEdit}" VerticalAlignment="Center" />
+						</StackPanel>
+					</StackPanel>
+				</Border>
+
+				<Border
+					BorderThickness="1"
+					CornerRadius="8"
+					Padding="12"
+					Background="{DynamicResource AdtCardBackgroundBrush}"
+					BorderBrush="{DynamicResource AdtAccentBorderBrush}"
+					IsVisible="{Binding IsStepJobAndGroups}">
+					<StackPanel Spacing="12">
+						<TextBlock Text="Job Information (Optional)" FontWeight="SemiBold" />
+						<Grid ColumnDefinitions="180,*,180,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+							<TextBlock Grid.Row="0" Grid.Column="0" Text="Job Title" VerticalAlignment="Center" />
+							<TextBox Grid.Row="0" Grid.Column="1" Text="{Binding JobTitle}" IsEnabled="{Binding CanEdit}" />
+							<TextBlock Grid.Row="0" Grid.Column="2" Text="Department" VerticalAlignment="Center" />
+							<TextBox Grid.Row="0" Grid.Column="3" Text="{Binding Department}" IsEnabled="{Binding CanEdit}" />
+
+							<TextBlock Grid.Row="1" Grid.Column="0" Text="Company Name" VerticalAlignment="Center" />
+							<TextBox Grid.Row="1" Grid.Column="1" Text="{Binding CompanyName}" IsEnabled="{Binding CanEdit}" />
+							<TextBlock Grid.Row="1" Grid.Column="2" Text="Office Location" VerticalAlignment="Center" />
+							<TextBox Grid.Row="1" Grid.Column="3" Text="{Binding OfficeLocation}" IsEnabled="{Binding CanEdit}" />
+
+							<TextBlock Grid.Row="2" Grid.Column="0" Text="Employee ID" VerticalAlignment="Center" />
+							<TextBox Grid.Row="2" Grid.Column="1" Text="{Binding EmployeeId}" IsEnabled="{Binding CanEdit}" />
+							<TextBlock Grid.Row="2" Grid.Column="2" Text="Employee Type" VerticalAlignment="Center" />
+							<TextBox Grid.Row="2" Grid.Column="3" Text="{Binding EmployeeType}" IsEnabled="{Binding CanEdit}" />
+
+							<TextBlock Grid.Row="3" Grid.Column="0" Text="Business Phone" VerticalAlignment="Center" />
+							<TextBox Grid.Row="3" Grid.Column="1" Text="{Binding BusinessPhone}" IsEnabled="{Binding CanEdit}" />
+							<TextBlock Grid.Row="3" Grid.Column="2" Text="Mobile Phone" VerticalAlignment="Center" />
+							<TextBox Grid.Row="3" Grid.Column="3" Text="{Binding MobilePhone}" IsEnabled="{Binding CanEdit}" />
+
+							<TextBlock Grid.Row="4" Grid.Column="0" Text="Street Address" VerticalAlignment="Center" />
+							<TextBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding StreetAddress}" IsEnabled="{Binding CanEdit}" />
+
+							<TextBlock Grid.Row="5" Grid.Column="0" Text="City" VerticalAlignment="Center" />
+							<TextBox Grid.Row="5" Grid.Column="1" Text="{Binding City}" IsEnabled="{Binding CanEdit}" />
+							<TextBlock Grid.Row="5" Grid.Column="2" Text="State/Province" VerticalAlignment="Center" />
+							<TextBox Grid.Row="5" Grid.Column="3" Text="{Binding State}" IsEnabled="{Binding CanEdit}" />
+
+							<TextBlock Grid.Row="6" Grid.Column="0" Text="Postal Code" VerticalAlignment="Center" />
+							<TextBox Grid.Row="6" Grid.Column="1" Text="{Binding PostalCode}" IsEnabled="{Binding CanEdit}" />
+							<TextBlock Grid.Row="6" Grid.Column="2" Text="Country/Region" VerticalAlignment="Center" />
+							<TextBox Grid.Row="6" Grid.Column="3" Text="{Binding Country}" IsEnabled="{Binding CanEdit}" />
+						</Grid>
+
+						<Border BorderThickness="1" CornerRadius="8" Padding="10" BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+							<Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
+								<TextBlock Grid.Row="0" Text="Group Assignment (Optional)" FontWeight="SemiBold" />
+								<Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+									<TextBox Grid.Column="0" Text="{Binding GroupSearchQuery}" PlaceholderText="Search groups..." />
+									<Button Grid.Column="1" Content="Search" Command="{Binding SearchGroupsCommand}" Classes="adt-secondary" />
+								</Grid>
+
+								<Grid Grid.Row="2" ColumnDefinitions="*,Auto,*" ColumnSpacing="8">
+									<DataGrid
+										x:Name="AvailableGroupsGrid"
+										Grid.Column="0"
+										ItemsSource="{Binding FilteredGroups}"
+										SelectedItem="{Binding SelectedGroupSearchResult, Mode=TwoWay}"
+										DoubleTapped="AvailableGroupsGrid_DoubleTapped"
+										AutoGenerateColumns="False"
+										IsReadOnly="True"
+										CanUserSortColumns="True"
+										HeadersVisibility="Column"
+										GridLinesVisibility="All"
+										RowHeight="30"
+										MinHeight="190">
+										<DataGrid.Columns>
+											<DataGridTextColumn Header="Group Name" Binding="{Binding GroupName}" Width="2*" />
+											<DataGridTextColumn Header="Group Type" Binding="{Binding GroupType}" Width="*" />
+										</DataGrid.Columns>
+									</DataGrid>
+
+									<StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
+										<Button Content="&gt;" Command="{Binding AddSelectedGroupCommand}" Width="36" />
+										<Button Content="&lt;" Command="{Binding RemoveSelectedGroupCommand}" Width="36" />
+									</StackPanel>
+
+									<StackPanel Grid.Column="2" Spacing="6">
+										<TextBlock Text="{Binding SelectedGroupsHeader}" FontWeight="SemiBold" />
+										<DataGrid
+											ItemsSource="{Binding SelectedGroups}"
+											SelectedItem="{Binding SelectedAssignedGroup, Mode=TwoWay}"
+											AutoGenerateColumns="False"
+											IsReadOnly="True"
+											CanUserSortColumns="True"
+											HeadersVisibility="Column"
+											GridLinesVisibility="All"
+											RowHeight="30"
+											MinHeight="160">
+											<DataGrid.Columns>
+												<DataGridTextColumn Header="Group Name" Binding="{Binding GroupName}" Width="2*" />
+												<DataGridTextColumn Header="Group Type" Binding="{Binding GroupType}" Width="*" />
+											</DataGrid.Columns>
+										</DataGrid>
+									</StackPanel>
+								</Grid>
+
+								<TextBlock Grid.Row="3" Classes="adt-instruction" Text="Create user first, then group assignments are tracked individually." />
+							</Grid>
+						</Border>
+					</StackPanel>
+				</Border>
+
+				<Border
+					BorderThickness="1"
+					CornerRadius="8"
+					Padding="12"
+					Background="{DynamicResource AdtCardBackgroundBrush}"
+					BorderBrush="{DynamicResource AdtAccentBorderBrush}"
+					IsVisible="{Binding IsStepReview}">
+					<StackPanel Spacing="10">
+						<TextBlock Text="Review New User" FontWeight="SemiBold" FontSize="14" />
+
+						<Grid ColumnDefinitions="200,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
+							<TextBlock Grid.Row="0" Grid.Column="0" Text="Type:" FontWeight="SemiBold" />
+							<TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ReviewType}" />
+
+							<TextBlock Grid.Row="1" Grid.Column="0" Text="Display Name:" FontWeight="SemiBold" />
+							<TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ReviewDisplayName}" />
+
+							<TextBlock Grid.Row="2" Grid.Column="0" Text="UPN:" FontWeight="SemiBold" />
+							<TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ReviewUpn}" />
+
+							<TextBlock Grid.Row="3" Grid.Column="0" Text="Mail Nickname:" FontWeight="SemiBold" />
+							<TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding ReviewMailNickname}" />
+
+							<TextBlock Grid.Row="4" Grid.Column="0" Text="Account Enabled:" FontWeight="SemiBold" />
+							<TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding ReviewAccountEnabled}" />
+
+							<TextBlock Grid.Row="5" Grid.Column="0" Text="Password Change Required:" FontWeight="SemiBold" />
+							<TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding ReviewPasswordChangeRequired}" />
+
+							<TextBlock Grid.Row="6" Grid.Column="0" Text="Job Information:" FontWeight="SemiBold" />
+							<TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding ReviewJobInfo}" TextWrapping="Wrap" />
+
+							<TextBlock Grid.Row="7" Grid.Column="0" Text="Groups:" FontWeight="SemiBold" />
+							<TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding ReviewGroups}" TextWrapping="Wrap" />
+						</Grid>
+					</StackPanel>
+				</Border>
+
+				<Border
+					BorderThickness="1"
+					CornerRadius="8"
+					Padding="12"
+					Background="{DynamicResource AdtCardBackgroundBrush}"
+					BorderBrush="{DynamicResource AdtAccentBorderBrush}"
+					IsVisible="{Binding ResultVisible}">
+					<StackPanel Spacing="6">
+						<TextBlock Text="{Binding ResultTitle}" FontWeight="SemiBold" FontSize="14" />
+						<TextBlock Text="{Binding ResultDetails}" TextWrapping="Wrap" />
+					</StackPanel>
+				</Border>
+
+			</StackPanel>
+		</ScrollViewer>
+
+		<Border
+			Grid.Row="2"
+			BorderThickness="1"
+			CornerRadius="8"
+			Padding="10"
+			Background="{DynamicResource AdtCardBackgroundBrush}"
+			BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+			<Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+				<TextBlock
+					Grid.Column="0"
+					Text="{Binding StatusMessage}"
+					VerticalAlignment="Center"
+					Classes="adt-instruction"
+					TextWrapping="Wrap" />
+
+				<Button
+					Grid.Column="1"
+					Content="Back"
+					Command="{Binding BackCommand}"
+					IsEnabled="{Binding CanGoBack}"
+					IsVisible="{Binding ShowWizardActions}"
+					Classes="adt-secondary"
+					Padding="14,8" />
+
+				<Button
+					Grid.Column="2"
+					Content="Next"
+					Command="{Binding NextCommand}"
+					IsEnabled="{Binding CanGoNext}"
+					IsVisible="{Binding ShowWizardActions}"
+					Classes="adt-secondary"
+					Padding="14,8" />
+
+				<Button
+					Grid.Column="3"
+					Content="Create User"
+					Command="{Binding CreateUserCommand}"
+					IsEnabled="{Binding CanCreate}"
+					IsVisible="{Binding ShowWizardActions}"
+					Classes="adt-primary"
+					Padding="14,8" />
+
+				<Button
+					Grid.Column="4"
+					Content="Cancel"
+					Command="{Binding CancelCommand}"
+					IsEnabled="{Binding CanEdit}"
+					IsVisible="{Binding ShowWizardActions}"
+					Classes="adt-secondary"
+					Padding="14,8" />
+
+				<Button
+					Grid.Column="5"
+					Content="Done"
+					Command="{Binding DoneCommand}"
+					IsVisible="{Binding ShowDoneAction}"
+					Classes="adt-primary"
+					Padding="14,8" />
+			</Grid>
+		</Border>
+	</Grid>
+</Window>

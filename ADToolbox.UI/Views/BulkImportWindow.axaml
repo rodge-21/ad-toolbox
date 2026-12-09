@@ -1,0 +1,184 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:ADToolbox.UI.ViewModels"
+    xmlns:dg="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.DataGrid"
+    x:Class="ADToolbox.UI.Views.BulkImportWindow"
+    x:DataType="vm:BulkImportWindowViewModel"
+    Width="1000"
+    Height="800"
+    MinWidth="800"
+    MinHeight="700"
+    WindowStartupLocation="CenterScreen"
+    Title="Bulk Import AD Users"
+    Icon="avares://ADToolbox/Assets/ADToolbox_Icon.ico">
+
+    <Grid
+        RowDefinitions="Auto,Auto,*,Auto"
+        ColumnDefinitions="*"
+        Margin="24">
+
+        <!-- Header -->
+        <TextBlock
+            Grid.Row="0"
+            Text="Bulk Import AD Users"
+            FontSize="20"
+            FontWeight="SemiBold"
+            Margin="0,0,0,20" />
+
+        <!-- Controls -->
+        <Border
+            Grid.Row="1"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="16"
+            Margin="0,0,0,20"
+            BorderBrush="{DynamicResource AdtBorderBrush}"
+            Background="{DynamicResource AdtCardBackgroundBrush}">
+
+            <Grid
+                RowDefinitions="Auto,Auto"
+                ColumnDefinitions="*,Auto,Auto,Auto"
+                RowSpacing="12"
+                ColumnSpacing="12">
+
+                <!-- Template Download -->
+                <Button
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Content="📥 Download Template"
+                    Click="DownloadTemplate_Click"
+                    Padding="12,8"
+                    FontSize="13"
+                    Classes="adt-secondary" />
+
+                <Button
+                    x:Name="OpenTemplateFolderButton"
+                    Grid.Row="0"
+                    Grid.Column="2"
+                    Content="📂 Open Folder"
+                    Click="OpenTemplateFolder_Click"
+                    IsEnabled="{Binding CanOpenTemplateFolder}"
+                    Padding="12,8"
+                    FontSize="13"
+                    Classes="adt-secondary" />
+
+                <!-- File Selection -->
+                <StackPanel
+                    Grid.Row="1"
+                    Grid.Column="0"
+                    Orientation="Horizontal"
+                    Spacing="8">
+
+                    <TextBlock
+                        Text="Selected File:"
+                        VerticalAlignment="Center"
+                        Classes="adt-muted" />
+
+                    <TextBlock
+                        Text="{Binding SelectedFilePath}"
+                        VerticalAlignment="Center"
+                        TextTrimming="CharacterEllipsis"
+                        Foreground="{DynamicResource AdtAccentBrush}" />
+
+                </StackPanel>
+
+                <Button
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    Content="📂 Select File"
+                    Click="SelectFile_Click"
+                    Padding="12,8"
+                    FontSize="13"
+                    Classes="adt-secondary" />
+
+                <Button
+                    Grid.Row="1"
+                    Grid.Column="3"
+                    Content="▶ Start Import"
+                    Click="StartImport_Click"
+                    IsEnabled="{Binding CanImport}"
+                    Padding="12,8"
+                    FontSize="13"
+                    Classes="adt-primary" />
+
+            </Grid>
+
+        </Border>
+
+        <!-- Preview Container -->
+        <Grid Grid.Row="2" RowDefinitions="Auto,1*" ColumnDefinitions="*">
+             
+            <!-- Preview Section -->
+            <TextBlock Grid.Row="0" Text="{Binding PreviewUsers.Count, StringFormat='📋 Preview - {0} users'}" 
+                       FontSize="13" FontWeight="SemiBold" Margin="0,0,0,12" />
+             
+            <Border
+                Grid.Row="1"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="12"
+                Background="{DynamicResource AdtCardBackgroundBrush}"
+                BorderBrush="{DynamicResource AdtBorderBrush}">
+
+                <dg:DataGrid
+                    ItemsSource="{Binding PreviewUsers}"
+                    AutoGenerateColumns="False"
+                    IsReadOnly="True"
+                    CanUserSortColumns="True"
+                    HeadersVisibility="Column"
+                    GridLinesVisibility="All"
+                    RowHeight="30"
+                    MinColumnWidth="120"
+                    ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                    ScrollViewer.VerticalScrollBarVisibility="Auto">
+                    <dg:DataGrid.Columns>
+                        <dg:DataGridTextColumn Header="First Name" Binding="{Binding FirstName}" Width="*" />
+                        <dg:DataGridTextColumn Header="Last Name" Binding="{Binding LastName}" Width="*" />
+                        <dg:DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="2*" />
+                        <dg:DataGridTextColumn Header="Department" Binding="{Binding Department}" Width="*" />
+                        <dg:DataGridTextColumn Header="Manager" Binding="{Binding Manager}" Width="2*" />
+                    </dg:DataGrid.Columns>
+                </dg:DataGrid>
+
+            </Border>
+
+        </Grid>
+
+        <StackPanel Grid.Row="3" Spacing="8" Margin="0,16,0,0">
+            <Border
+                IsVisible="{Binding HasTemplateDownloadSuccess}"
+                Background="{DynamicResource AdtSuccessBackgroundBrush}"
+                BorderBrush="{DynamicResource AdtSuccessBrush}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="10,8">
+                <TextBlock
+                    Text="{Binding TemplateDownloadSuccessMessage}"
+                    Foreground="{DynamicResource AdtSuccessTextBrush}"
+                    TextWrapping="Wrap" />
+            </Border>
+
+            <Border
+                IsVisible="{Binding HasTemplateDownloadError}"
+                Background="{DynamicResource AdtDangerBackgroundBrush}"
+                BorderBrush="{DynamicResource AdtDangerBrush}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="10,8">
+                <TextBlock
+                    Text="{Binding TemplateDownloadErrorMessage}"
+                    Foreground="{DynamicResource AdtDangerTextBrush}"
+                    TextWrapping="Wrap" />
+            </Border>
+
+            <!-- Status -->
+            <TextBlock
+                Text="{Binding IsImporting, StringFormat='Importing: {0}'}"
+                Classes="adt-instruction"
+                FontSize="12" />
+        </StackPanel>
+
+    </Grid>
+
+</Window>

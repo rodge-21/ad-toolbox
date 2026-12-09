@@ -1,0 +1,31 @@
+# Build folders
+bin/
+obj/
+
+# Visual Studio
+.vs/
+.vscode/
+
+# User settings
+*.user
+*.suo
+
+# Debug logs
+*.log
+
+# Publish output
+publish/
+publish-single/
+
+# SQLite temporary
+*.db-shm
+*.db-wal
+
+# Rider
+.idea/
+
+# ReSharper
+_ReSharper*
+
+# Test Results
+TestResults/

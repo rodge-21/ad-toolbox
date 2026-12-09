@@ -1,0 +1,117 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ADToolbox.UI.App"
+             xmlns:local="using:ADToolbox.UI"
+             RequestedThemeVariant="Default">
+             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+
+    <Application.DataTemplates>
+        <local:ViewLocator />
+    </Application.DataTemplates>
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AdtWindowBackgroundBrush" Color="#FFF7F7F7" />
+                    <SolidColorBrush x:Key="AdtCardBackgroundBrush" Color="#FFFFFFFF" />
+                    <SolidColorBrush x:Key="AdtAltCardBackgroundBrush" Color="#FFF2F2F2" />
+                    <SolidColorBrush x:Key="AdtDeepSurfaceBrush" Color="#FFE9E9E9" />
+                    <SolidColorBrush x:Key="AdtInputBackgroundBrush" Color="#FFFFFFFF" />
+                    <SolidColorBrush x:Key="AdtBorderBrush" Color="#FFD0D0D0" />
+                    <SolidColorBrush x:Key="AdtAccentBorderBrush" Color="#FF9CBFE0" />
+                    <SolidColorBrush x:Key="AdtTextBrush" Color="#FF1F1F1F" />
+                    <SolidColorBrush x:Key="AdtMutedTextBrush" Color="#FF3F3F3F" />
+                    <SolidColorBrush x:Key="AdtInstructionTextBrush" Color="#FF555555" />
+                    <SolidColorBrush x:Key="AdtAccentBrush" Color="#FF0E639C" />
+                    <SolidColorBrush x:Key="AdtAccentForegroundBrush" Color="#FFFFFFFF" />
+                    <SolidColorBrush x:Key="AdtSubtleAccentBackgroundBrush" Color="#FFDCEFFF" />
+                    <SolidColorBrush x:Key="AdtSuccessBrush" Color="#FF107C10" />
+                    <SolidColorBrush x:Key="AdtSuccessBackgroundBrush" Color="#FFDFF4DF" />
+                    <SolidColorBrush x:Key="AdtSuccessTextBrush" Color="#FF0E5E0E" />
+                    <SolidColorBrush x:Key="AdtWarningBrush" Color="#FF9A6700" />
+                    <SolidColorBrush x:Key="AdtWarningBackgroundBrush" Color="#FFFFF2D9" />
+                    <SolidColorBrush x:Key="AdtWarningTextBrush" Color="#FF7A4E00" />
+                    <SolidColorBrush x:Key="AdtDangerBrush" Color="#FFA4262C" />
+                    <SolidColorBrush x:Key="AdtDangerBackgroundBrush" Color="#FFFBE3E4" />
+                    <SolidColorBrush x:Key="AdtDangerTextBrush" Color="#FF7F1D22" />
+                </ResourceDictionary>
+
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AdtWindowBackgroundBrush" Color="#FF161616" />
+                    <SolidColorBrush x:Key="AdtCardBackgroundBrush" Color="#FF1E1E1E" />
+                    <SolidColorBrush x:Key="AdtAltCardBackgroundBrush" Color="#FF252526" />
+                    <SolidColorBrush x:Key="AdtDeepSurfaceBrush" Color="#FF0D0D0D" />
+                    <SolidColorBrush x:Key="AdtInputBackgroundBrush" Color="#FF1F2937" />
+                    <SolidColorBrush x:Key="AdtBorderBrush" Color="#FF3E3E42" />
+                    <SolidColorBrush x:Key="AdtAccentBorderBrush" Color="#FF2D5A8C" />
+                    <SolidColorBrush x:Key="AdtTextBrush" Color="#FFE8E8E8" />
+                    <SolidColorBrush x:Key="AdtMutedTextBrush" Color="#FFC8C8C8" />
+                    <SolidColorBrush x:Key="AdtInstructionTextBrush" Color="#FFB0B0B0" />
+                    <SolidColorBrush x:Key="AdtAccentBrush" Color="#FF2D5A8C" />
+                    <SolidColorBrush x:Key="AdtAccentForegroundBrush" Color="#FFFFFFFF" />
+                    <SolidColorBrush x:Key="AdtSubtleAccentBackgroundBrush" Color="#FF1F3A5C" />
+                    <SolidColorBrush x:Key="AdtSuccessBrush" Color="#FF107C10" />
+                    <SolidColorBrush x:Key="AdtSuccessBackgroundBrush" Color="#FF1A3A1A" />
+                    <SolidColorBrush x:Key="AdtSuccessTextBrush" Color="#FF5FE75F" />
+                    <SolidColorBrush x:Key="AdtWarningBrush" Color="#FFFFB700" />
+                    <SolidColorBrush x:Key="AdtWarningBackgroundBrush" Color="#FF2D2D1F" />
+                    <SolidColorBrush x:Key="AdtWarningTextBrush" Color="#FFFFB700" />
+                    <SolidColorBrush x:Key="AdtDangerBrush" Color="#FFCC4B4B" />
+                    <SolidColorBrush x:Key="AdtDangerBackgroundBrush" Color="#FF3C2C2C" />
+                    <SolidColorBrush x:Key="AdtDangerTextBrush" Color="#FFFF6B6B" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+
+        <Style Selector="Window">
+            <Setter Property="Background" Value="{DynamicResource AdtWindowBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AdtTextBrush}" />
+        </Style>
+
+        <Style Selector="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource AdtTextBrush}" />
+        </Style>
+
+        <Style Selector="Border.adt-card">
+            <Setter Property="Background" Value="{DynamicResource AdtCardBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AdtBorderBrush}" />
+        </Style>
+
+        <Style Selector="Border.adt-alt-card">
+            <Setter Property="Background" Value="{DynamicResource AdtAltCardBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AdtBorderBrush}" />
+        </Style>
+
+        <Style Selector="TextBlock.adt-muted">
+            <Setter Property="Foreground" Value="{DynamicResource AdtMutedTextBrush}" />
+        </Style>
+
+        <Style Selector="TextBlock.adt-instruction">
+            <Setter Property="Foreground" Value="{DynamicResource AdtInstructionTextBrush}" />
+        </Style>
+
+        <Style Selector="TextBox">
+            <Setter Property="Background" Value="{DynamicResource AdtInputBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AdtBorderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AdtTextBrush}" />
+        </Style>
+
+        <Style Selector="Button.adt-primary">
+            <Setter Property="Background" Value="{DynamicResource AdtAccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AdtAccentForegroundBrush}" />
+        </Style>
+
+        <Style Selector="Button.adt-secondary">
+            <Setter Property="Background" Value="{DynamicResource AdtAltCardBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AdtTextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AdtBorderBrush}" />
+        </Style>
+    </Application.Styles>
+</Application>

@@ -1,0 +1,404 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:ADToolbox.UI.ViewModels"
+    xmlns:models="using:ADToolbox.Core.Models"
+    x:Class="ADToolbox.UI.Views.ApplicationWindow"
+    x:DataType="vm:ApplicationWindowViewModel"
+    Width="1000"
+    Height="750"
+    MinWidth="900"
+    MinHeight="650"
+    WindowStartupLocation="CenterScreen"
+    Title="AD Toolbox - Management"
+    Background="{DynamicResource AdtWindowBackgroundBrush}"
+    Icon="avares://ADToolbox/Assets/ADToolbox_Icon.ico">
+
+    <Grid
+        RowDefinitions="Auto,Auto,*,Auto"
+        ColumnDefinitions="*"
+        Margin="28">
+
+        <!-- Session Info Card -->
+        <Border
+            Grid.Row="0"
+            BorderThickness="1"
+            CornerRadius="12"
+            Padding="20"
+            Margin="0,0,0,28"
+            Background="{DynamicResource AdtCardBackgroundBrush}"
+            BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+
+            <Grid
+                ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto"
+                ColumnSpacing="20">
+
+                <StackPanel
+                    Grid.Column="0"
+                    Orientation="Horizontal"
+                    Spacing="10">
+
+                    <TextBlock
+                        Text="🌐"
+                        FontSize="16" />
+
+                    <StackPanel Spacing="2">
+                        <TextBlock
+                            Text="Domain"
+                            Opacity="0.6"
+                            FontSize="11"
+                            Foreground="{DynamicResource AdtMutedTextBrush}" />
+
+                        <TextBlock
+                            Text="{Binding Domain}"
+                            FontWeight="Bold"
+                            FontSize="13"
+                            Foreground="{DynamicResource AdtTextBrush}" />
+                    </StackPanel>
+
+                </StackPanel>
+
+                <StackPanel
+                    Grid.Column="1"
+                    Orientation="Horizontal"
+                    Spacing="10">
+
+                    <TextBlock
+                        Text="👤"
+                        FontSize="16" />
+
+                    <StackPanel Spacing="2">
+                        <TextBlock
+                            Text="User"
+                            Opacity="0.6"
+                            FontSize="11"
+                            Foreground="{DynamicResource AdtMutedTextBrush}" />
+
+                        <TextBlock
+                            Text="{Binding Username}"
+                            FontWeight="Bold"
+                            FontSize="13"
+                            Foreground="{DynamicResource AdtTextBrush}" />
+                    </StackPanel>
+
+                </StackPanel>
+
+                <Separator
+                    Grid.Column="2"
+                    Background="{DynamicResource AdtAccentBorderBrush}"
+                    Opacity="0.35" />
+
+                <Button
+                    Grid.Column="3"
+                    Content="⚙️ Settings"
+                    Click="Settings_Click"
+                    Padding="10,6"
+                    FontSize="12"
+                    ToolTip.Tip="Configure preferences"
+                    Classes="adt-secondary" />
+
+                <Button
+                    Grid.Column="4"
+                    Content="Disconnect"
+                    Click="Disconnect_Click"
+                    Padding="10,6"
+                    FontSize="12"
+                    Classes="adt-secondary" />
+
+                <Button
+                    Grid.Column="5"
+                    Content="?"
+                    Click="About_Click"
+                    Width="30"
+                    Height="30"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    FontSize="14"
+                    FontWeight="Bold"
+                    ToolTip.Tip="About / Help"
+                    Classes="adt-secondary" />
+
+            </Grid>
+
+        </Border>
+
+        <!-- Search Section Card -->
+        <Border
+            Grid.Row="1"
+            BorderThickness="1"
+            CornerRadius="12"
+            Padding="20"
+            Margin="0,0,0,24"
+            Background="{DynamicResource AdtCardBackgroundBrush}"
+            BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+
+            <StackPanel Spacing="14">
+
+                <TextBlock
+                    Text="🔍 Search AD Objects"
+                    FontSize="14"
+                    FontWeight="SemiBold"
+                    Foreground="{DynamicResource AdtAccentBrush}" />
+
+                <Grid
+                    RowDefinitions="Auto,Auto"
+                    ColumnDefinitions="*,Auto,Auto,Auto"
+                    ColumnSpacing="12">
+
+                    <TextBox
+                        x:Name="SearchTextBox"
+                        Grid.Column="0"
+                        PlaceholderText="{Binding SearchPlaceholderText}"
+                        Text="{Binding SearchQuery}"
+                        IsEnabled="{Binding IsDirectoryServicesReady}"
+                        KeyDown="SearchTextBox_KeyDown"
+                        Background="{DynamicResource AdtInputBackgroundBrush}"
+                        Foreground="{DynamicResource AdtTextBrush}"
+                        BorderBrush="{DynamicResource AdtAccentBorderBrush}"
+                        Padding="12,8">
+                    </TextBox>
+
+                    <TextBlock
+                        Grid.Row="1"
+                        Grid.Column="0"
+                        Grid.ColumnSpan="4"
+                        Margin="2,4,0,0"
+                        Text="{Binding SearchHintText}"
+                        Opacity="0.65"
+                        FontSize="10"
+                        Foreground="{DynamicResource AdtInstructionTextBrush}" />
+
+                    <ComboBox
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        PlaceholderText="Type..."
+                        ItemsSource="{Binding ObjectTypeOptions}"
+                        SelectedItem="{Binding SelectedObjectType}"
+                        IsEnabled="{Binding IsDirectoryServicesReady}"
+                        Background="{DynamicResource AdtInputBackgroundBrush}"
+                        Foreground="{DynamicResource AdtTextBrush}"
+                        BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+                    </ComboBox>
+
+                    <Button
+                        Grid.Row="0"
+                        Grid.Column="2"
+                        Content="Search"
+                        Click="Search_Click"
+                        IsEnabled="{Binding CanSearch}"
+                        Padding="14,8"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Classes="adt-primary" />
+
+                    <Button
+                        Grid.Row="0"
+                        Grid.Column="3"
+                        Content="Advanced Features"
+                        Click="AdvancedMenu_Click"
+                        Padding="8,6"
+                        FontSize="11"
+                        Classes="adt-secondary" >
+                        <Button.ContextMenu>
+                            <ContextMenu x:Name="AdvancedContextMenu">
+                                <MenuItem Header="📥 Import Bulk AD Users" Click="BulkImport_Click" />
+                                <MenuItem Header="🔓 Locked Out Users" Click="LockedOutUsers_Click" />
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+
+                </Grid>
+
+            </StackPanel>
+
+        </Border>
+
+        <!-- Results Card -->
+        <Border
+            Grid.Row="2"
+            BorderThickness="1"
+            CornerRadius="12"
+            Padding="16"
+            Background="{DynamicResource AdtCardBackgroundBrush}"
+            BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+
+            <Grid>
+                <!-- User Results Display -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsUsersSelected}">
+                    <ItemsControl
+                    ItemsSource="{Binding SearchResults}">
+
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:UserInfo">
+                            <Border
+                                BorderThickness="0,0,0,1"
+                                BorderBrush="{DynamicResource AdtAccentBorderBrush}"
+                                Padding="12,10"
+                                Margin="0"
+                                Background="Transparent"
+                                Cursor="Hand"
+                                DoubleTapped="UserResult_DoubleTapped">
+
+                                <Grid
+                                    ColumnDefinitions="*,Auto"
+                                    ColumnSpacing="16">
+
+                                    <StackPanel Grid.Column="0" Spacing="3">
+                                        <TextBlock
+                                            Text="{Binding DisplayName}"
+                                            FontWeight="SemiBold"
+                                            FontSize="13"
+                                            Foreground="{DynamicResource AdtTextBrush}" />
+
+                                        <TextBlock
+                                            Text="{Binding SamAccountName}"
+                                            Opacity="0.6"
+                                            FontSize="11"
+                                            Foreground="{DynamicResource AdtMutedTextBrush}" />
+                                    </StackPanel>
+
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        Text="›"
+                                        FontSize="18"
+                                        Opacity="0.4"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource AdtAccentBrush}" />
+
+                                </Grid>
+
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Computer Results Display -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsComputersSelected}">
+                    <ItemsControl
+                        ItemsSource="{Binding ComputerSearchResults}">
+
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:ComputerInfo">
+                            <Border
+                                BorderThickness="0,0,0,1"
+                                BorderBrush="{DynamicResource AdtAccentBorderBrush}"
+                                Padding="12,10"
+                                Margin="0"
+                                Background="Transparent"
+                                Cursor="Hand"
+                                DoubleTapped="ComputerResult_DoubleTapped">
+
+                                <Grid
+                                    ColumnDefinitions="*,Auto"
+                                    ColumnSpacing="16">
+
+                                    <StackPanel Grid.Column="0" Spacing="3">
+                                        <TextBlock
+                                            Text="{Binding DisplayName}"
+                                            FontWeight="SemiBold"
+                                            FontSize="13"
+                                            Foreground="{DynamicResource AdtTextBrush}" />
+
+                                        <TextBlock
+                                            Text="{Binding SamAccountName}"
+                                            Opacity="0.6"
+                                            FontSize="11"
+                                            Foreground="{DynamicResource AdtMutedTextBrush}" />
+                                    </StackPanel>
+
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        Text="›"
+                                        FontSize="18"
+                                        Opacity="0.4"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource AdtAccentBrush}" />
+
+                                </Grid>
+
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+
+                </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Group Results Display -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding IsGroupsSelected}">
+                    <ItemsControl
+                        ItemsSource="{Binding GroupSearchResults}">
+
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:GroupInfo">
+                            <Border
+                                BorderThickness="0,0,0,1"
+                                BorderBrush="{DynamicResource AdtAccentBorderBrush}"
+                                Padding="12,10"
+                                Margin="0"
+                                Background="Transparent"
+                                Cursor="Hand"
+                                DoubleTapped="GroupResult_DoubleTapped">
+
+                                <Grid
+                                    ColumnDefinitions="*,Auto,Auto"
+                                    ColumnSpacing="16">
+
+                                    <StackPanel Grid.Column="0" Spacing="3">
+                                        <TextBlock
+                                            Text="{Binding DisplayName}"
+                                            FontWeight="SemiBold"
+                                            FontSize="13"
+                                            Foreground="{DynamicResource AdtTextBrush}" />
+
+                                        <TextBlock
+                                            Text="{Binding SamAccountName}"
+                                            Opacity="0.6"
+                                            FontSize="11"
+                                            Foreground="{DynamicResource AdtMutedTextBrush}" />
+                                    </StackPanel>
+
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        Text="{Binding GroupType}"
+                                        Opacity="0.6"
+                                        FontSize="11"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource AdtInstructionTextBrush}" />
+
+                                    <TextBlock
+                                        Grid.Column="2"
+                                        Text="›"
+                                        FontSize="18"
+                                        Opacity="0.4"
+                                        VerticalAlignment="Center"
+                                        Foreground="{DynamicResource AdtAccentBrush}" />
+
+                                </Grid>
+
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+
+                </ItemsControl>
+                </ScrollViewer>
+
+            </Grid>
+
+        </Border>
+
+
+
+        <!-- Status Bar -->
+        <TextBlock
+            Grid.Row="3"
+            Text="{Binding SearchStatus}"
+            Opacity="0.8"
+            FontSize="11"
+            Margin="0,20,0,0"
+            Foreground="{DynamicResource AdtInstructionTextBrush}" />
+
+    </Grid>
+
+</Window>

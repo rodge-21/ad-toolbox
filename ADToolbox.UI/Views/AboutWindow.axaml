@@ -1,0 +1,54 @@
+<Window
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	x:Class="ADToolbox.UI.Views.AboutWindow"
+	Width="700"
+	Height="560"
+	MinWidth="700"
+	MinHeight="560"
+	CanResize="False"
+	WindowStartupLocation="CenterOwner"
+	Title="About AD Toolbox"
+	Icon="avares://ADToolbox/Assets/ADToolbox_Icon.ico">
+
+	<Grid RowDefinitions="*,Auto" Margin="20">
+		<Border
+			Grid.Row="0"
+			BorderThickness="1"
+			CornerRadius="8"
+			Padding="16"
+			Background="{DynamicResource AdtCardBackgroundBrush}"
+			BorderBrush="{DynamicResource AdtAccentBorderBrush}">
+
+			<StackPanel Spacing="8">
+				<TextBlock Text="ADToolbox.exe Version 1.0.0" FontSize="16" FontWeight="SemiBold" />
+
+				<StackPanel Spacing="2">
+					<TextBlock Text="Rodge Mojado" FontSize="12" />
+					<TextBlock Text="rodge@rmojado.cc" FontSize="12" />
+				</StackPanel>
+
+				<TextBlock Text="Supported Environment" FontSize="13" FontWeight="SemiBold" Margin="0,6,0,0" />
+				<TextBlock Text="• Traditional Active Directory" FontSize="12" TextWrapping="Wrap" />
+				<TextBlock Text="• Microsoft 365 Tenant Foundation (Preview)" FontSize="12" TextWrapping="Wrap" />
+
+				<TextBlock Text="Key Features" FontSize="13" FontWeight="SemiBold" Margin="0,6,0,0" />
+				<TextBlock Text="• Connect to Active Directory using domain credentials" FontSize="12" TextWrapping="Wrap" />
+				<TextBlock Text="• Search and manage users, computers, and groups" FontSize="12" TextWrapping="Wrap" />
+				<TextBlock Text="• Reset passwords with domain policy validation" FontSize="12" TextWrapping="Wrap" />
+				<TextBlock Text="• Clone users with attribute and group-copy options" FontSize="12" TextWrapping="Wrap" />
+				<TextBlock Text="• Move users and computers between OUs" FontSize="12" TextWrapping="Wrap" />
+				<TextBlock Text="• Bulk user import with CSV template support" FontSize="12" TextWrapping="Wrap" />
+				<TextBlock Text="• Discover and unlock locked Active Directory accounts" FontSize="12" TextWrapping="Wrap" />
+				<TextBlock Text="• Advanced group membership management" FontSize="12" TextWrapping="Wrap" />
+				<TextBlock Text="• Microsoft 365 tenant connectivity foundation (Preview)" FontSize="12" TextWrapping="Wrap" />
+
+				<TextBlock x:Name="BuildDateText" Text="Build Date: Sep 29, 2026" FontSize="12" Margin="0,6,0,0" />
+			</StackPanel>
+		</Border>
+
+		<StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+			<Button Content="Close" Click="Close_Click" Padding="16,8" Classes="adt-secondary" />
+		</StackPanel>
+	</Grid>
+</Window>

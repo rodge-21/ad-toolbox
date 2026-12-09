@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ADToolbox.Core/ADToolbox.Core.csproj" />
+  <Project Path="ADToolbox.UI/ADToolbox.UI.csproj" />
+</Solution>
