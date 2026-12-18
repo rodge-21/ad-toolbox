@@ -1,140 +1,479 @@
 # AD Toolbox
 
-A Windows desktop application for everyday Active Directory administration, with Microsoft Entra features in active development.
+### Active Directory administration without RSAT
 
-AD Toolbox began as a way to shorten repetitive account-support workflows: finding a user in Active Directory Users and Computers, navigating organizational units, and resetting a password after receiving a support ticket. It grew from an idea to bring useful PowerShell workflows, including password generation, into a single graphical interface.
+AD Toolbox is a Windows desktop application built with C#, .NET 10, and Avalonia UI to simplify everyday Active Directory administration.
 
-The project is developed with AI assistance from GitHub Copilot and Microsoft Copilot. I am an IT administrator rather than a software developer by profession; I define the workflows, test the behavior, investigate failures, and iterate on the implementation.
+It was developed to make common IT support tasks more convenient, particularly when administering Active Directory environments over high-latency connections.
 
-> **Project status:** Development / public release preparation. The source builds, but the full application has not yet completed public-release integration testing. Do not assume every feature is production-ready.
+Instead of repeatedly opening Active Directory Users and Computers (ADUC), navigating through organizational units, or connecting to a remote server, AD Toolbox brings frequently used administrative operations into a single graphical interface.
+
+> **No RSAT Required**
+>
+> AD Toolbox uses .NET directory APIs to communicate directly with Active Directory.
+>
+> Its core Active Directory functionality does not require Remote Server Administration Tools (RSAT) or the ActiveDirectory PowerShell module.
+>
+> Network connectivity, valid credentials, and appropriate Active Directory permissions are still required.
+
+---
+
+## Why AD Toolbox?
+
+One of the challenges of administering Active Directory remotely is latency.
+
+For example, an administrator working in the Philippines may need to manage an Active Directory environment hosted in the United States.
+
+Using ADUC through Remote Desktop or RSAT can become frustrating when ordinary interface operations respond slowly.
+
+AD Toolbox was developed to provide a more focused alternative for common tasks.
+
+The original goals were simple:
+
+- Connect and authenticate to Active Directory.
+- Search for directory objects.
+- Reset user passwords.
+- Generate passwords when needed.
+- Unlock locked accounts.
+
+The application gradually expanded to include additional administrative functionality.
+
+AD Toolbox is not intended to replace every capability of ADUC.
+
+Its purpose is to simplify frequently performed administration tasks.
+
+---
 
 ## Features
 
 ### Active Directory
 
-The source includes workflows for:
+The application includes workflows for:
 
-- Connecting to traditional Active Directory environments
-- Searching and inspecting users, computers, and groups
-- Resetting passwords and working with generated passwords
-- Discovering and unlocking locked-out accounts
-- Cloning users, including attribute and group-copy options
-- Managing group memberships and moving directory objects between OUs
-- Bulk user import with CSV template generation and progress UI
-- Saved connection profiles and audit-log views
+**Connection and Search**
+- Connect to Active Directory domains.
+- Authenticate using authorized credentials.
+- Search for users, computers, and groups.
+- View directory object information.
+- Save connection profiles.
 
-These are implemented areas of the application, **not a claim that each workflow has been independently validated in the public build**.
+**User Administration**
+- Reset passwords manually.
+- Generate passwords for reset operations.
+- Unlock locked accounts.
+- View account status and attributes.
+- Clone users with selected attributes.
+- Copy group memberships during cloning.
+- Move users between organizational units.
+- Manage group memberships.
 
-### Microsoft Entra (preview)
+**Additional Administration**
+- Computer management.
+- Group management.
+- Organizational unit operations.
+- Bulk user import using CSV files.
+- Audit-log viewing.
 
-The experimental Graph branch also includes:
+### Microsoft Entra ID (Experimental)
 
-- Interactive Microsoft identity sign-in using MSAL
-- User-configured tenant ID and application (client) ID
-- Tenant and user discovery
-- User creation and group assignment workflows
-- User/group membership navigation and management
-- Device search and details
+AD Toolbox also contains experimental Microsoft Graph functionality.
 
-Entra features remain **preview** pending end-to-end validation in a suitable test tenant. Required delegated Microsoft Graph permissions and tenant consent depend on the operation and tenant configuration.
+Development testing has demonstrated read access to:
 
-## Technology
+- Microsoft Entra users.
+- Groups.
+- Devices.
+- Tenant information.
 
-- C# and .NET 10
-- Avalonia desktop UI
-- Microsoft.Identity.Client (MSAL) for interactive Entra sign-in
-- Active Directory APIs and PowerShell integration
-- Local JSON connection-profile storage
-- xUnit tests
+The source also contains additional Graph-related workflows that have not been fully validated.
+
+**Microsoft Entra integration remains experimental.**
+
+It has not been validated against a corporate production tenant.
+
+Some Graph components request delegated permissions capable of modifying directory information. Review the requested permissions and implementation before enabling the integration in your tenant.
+
+An appropriately configured Microsoft Entra application registration, tenant ID, client ID, and delegated permissions are required.
+
+---
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Programming language | C# |
+| Framework | .NET 10 |
+| Desktop UI | Avalonia |
+| Active Directory | .NET directory APIs / LDAP |
+| Cloud identity | Microsoft Graph |
+| Authentication | Microsoft.Identity.Client (MSAL) |
+| Testing | xUnit |
+| Source control | Git / GitHub |
+
+### Source Code Language
+
+The AD Toolbox v1 stable repository was reported by GitHub Linguist as:
+
+**C#: 100%**
+
+This represents GitHub's recognized source-code language distribution, not every framework or supporting technology used by the application.
+
+---
 
 ## Requirements
 
-### Build from source
+### Running AD Toolbox
 
-- Windows development environment
-- .NET 10 SDK
-- Access to restore NuGet packages
+- Windows x64.
+- Network connectivity to an Active Directory domain controller.
+- Valid domain credentials.
+- Appropriate permissions for the requested operations.
 
-### Run and connect
+The self-contained Windows release includes the required .NET runtime.
 
-- Access to an Active Directory domain controller for on-premises AD features
-- Appropriate account permissions for the requested operations
-- For Entra features: an appropriate app registration/client ID, tenant ID, network access, and delegated permissions/consent
+**RSAT and the ActiveDirectory PowerShell module are not required for core Active Directory administration.**
 
-Some workflows depend on Windows APIs or Windows-specific behavior. Other operating systems are **not claimed as tested**.
+### Building from Source
 
-## Getting started (source build)
+- Windows development environment.
+- .NET 10 SDK.
+- Git.
+- Access to restore NuGet dependencies.
 
-From the repository root:
+A controlled Active Directory lab is recommended for testing administrative operations.
 
-```powershell
-dotnet restore .\ADToolbox.slnx
-dotnet build .\ADToolbox.slnx --configuration Release
-dotnet run --project .\ADToolbox.UI\
-```
+---
 
-If `dotnet` is not on PATH, invoke your installed SDK by its full path instead.
+## Download
 
-There is no published installer or downloadable release package for this public copy yet. Release instructions will be added after packaging and validation.
+### AD Toolbox v1.0.0
 
-## Connections
+A Windows x64 release package has been prepared.
 
-### Active Directory
+**Release archive:**
 
-Use the application's connection manager to configure the AD environment and connect using credentials authorized for the operations you intend to perform. Saved profiles help prefill connection details; they are not a substitute for authentication or authorization.
+`ADToolbox-v1.0.0-win-x64.zip`
 
-### Microsoft Entra (preview)
+The archive contains:
 
-Create or select a tenant connection profile with your own tenant ID and public client application ID. Authentication is interactive through MSAL. The application does not require a hardcoded organization-specific tenant.
+`ADToolbox.exe`
 
-The connection manager stores profile information in a local JSON file under `%APPDATA%\ADToolbox\connections.json`. Treat local profile and diagnostic files as environment-specific data; do not commit them to a public repository.
+The executable is self-contained and does not require a separate .NET 10 runtime installation.
 
-## Testing and validation
+**Release status:** The package has been built and locally tested but is not yet published as a GitHub Release.
 
-The independent public workspace has so far:
+Once the release is published, download it from the repository's Releases section.
 
-- Built successfully with .NET 10 in Release configuration.
-- Resolved the targeted NuGet dependency warnings associated with `System.Security.Cryptography.Pkcs` and `Microsoft.Identity.Client`.
-- Passed **2 xUnit tests** for bulk-import CSV template file creation and its explicit-save behavior.
+### Important
 
-These two tests do **not** validate the full UI, all AD operations, Entra workflows, or the graphical Save File dialog's cancellation path. Additional integration and manual tests are needed before a general release.
+AD Toolbox is not digitally signed.
 
-Run the current UI tests:
+Windows SmartScreen may display a warning when launching an unsigned executable.
 
-```powershell
-dotnet test .\ADToolbox.UI.Tests\ADToolbox.UI.Tests.csproj --configuration Release
-```
+Do not bypass organizational security policies. Review the source code, verify the release checksum, and obtain appropriate approval before running administrative utilities.
 
-## Security and limitations
+---
 
-- Review the source and test in a non-production environment before performing directory changes.
-- Use least-privilege accounts and follow your organization's approval and identity-verification processes.
-- Graph authentication requires correctly configured permissions; some actions may require administrator consent.
-- The application writes local connection-profile information and may write diagnostic logs under `%APPDATA%\ADToolbox`.
-- Do not publish real connection profiles, account data, logs, credentials, or tokens.
-- A successful build does not guarantee a feature works in every AD or Entra environment.
-- Remaining compiler warnings and untested workflows are being reviewed as development continues.
+## Verify Your Download
 
-## Repository structure
+The prepared v1.0.0 release archive has the following SHA-256 checksum:
 
 ```text
-ADToolbox.Core/             Core models and services
-ADToolbox.UI/               Avalonia application
-ADToolbox.UI.Tests/         xUnit tests
-ADToolbox.PasswordHarness/  Password workflow test harness
-ADToolbox.slnx              Solution
+77CD30273D3ED54E6F017228DDBE26DAD4197E84D500A35B208DB8A1E4621E75
 ```
 
-## Development approach
+To verify the downloaded ZIP using PowerShell:
 
-This project started with a practical support problem, not a plan to become a software developer. I use AI tools to help implement ideas, but I guide the workflow design, evaluate what actually happens in the application, test changes, and troubleshoot until the behavior matches the goal.
+```powershell
+Get-FileHash ".\ADToolbox-v1.0.0-win-x64.zip" -Algorithm SHA256
+```
 
-The longer story behind the project will live on [rmojado.cc](https://rmojado.cc).
+Compare the resulting hash with the published checksum.
+
+A matching hash confirms that the downloaded file matches the release artifact used to generate the checksum.
+
+It does not independently establish that the application is safe or trustworthy.
+
+---
+
+## Build from Source
+
+Clone the repository:
+
+```powershell
+git clone https://github.com/rodge-21/ad-toolbox.git
+```
+
+Navigate to the project:
+
+```powershell
+Set-Location ".\ad-toolbox"
+```
+
+Restore dependencies:
+
+```powershell
+dotnet restore ".\ADToolbox.slnx"
+```
+
+Build the application:
+
+```powershell
+dotnet build ".\ADToolbox.slnx" -c Release
+```
+
+Run the desktop application:
+
+```powershell
+dotnet run --project ".\ADToolbox.UI\ADToolbox.UI.csproj" -c Release
+```
+
+### Publish a Portable Windows Executable
+
+```powershell
+dotnet publish ".\ADToolbox.UI\ADToolbox.UI.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:PublishTrimmed=false -p:DebugType=None -p:DebugSymbols=false -o ".\release-staging"
+```
+
+This configuration was used during release preparation.
+
+Native debugging-symbol files may also appear in the publish directory. They are not required for ordinary application execution.
+
+---
+
+## Getting Started
+
+### 1. Launch AD Toolbox
+
+Start the desktop application.
+
+### 2. Configure an Active Directory Connection
+
+Use the connection manager to configure the domain you want to administer.
+
+Authenticate using an account authorized to perform the required operations.
+
+### 3. Search for an Account
+
+Search for an Active Directory user.
+
+Open the corresponding management window to inspect account information.
+
+### 4. Try the Core Features
+
+For initial testing, the recommended workflows are:
+
+1. Reset a password by manually supplying a new password.
+2. Reset a password using the generated-password option.
+3. Unlock a locked account.
+
+Use fictional accounts in a controlled lab environment.
+
+Do not test administrative changes against production users without appropriate authorization.
+
+---
+
+## Testing and Validation
+
+AD Toolbox has undergone automated testing and Active Directory integration testing.
+
+### Automated Tests
+
+The independent source was built using .NET 10 in Release configuration.
+
+The recorded xUnit test run produced:
+
+```text
+Total tests: 2
+Passed: 2
+Failed: 0
+Skipped: 0
+```
+
+The existing xUnit tests cover selected bulk-import CSV template behavior.
+
+They do not represent complete automated coverage of every application feature.
+
+To run the tests:
+
+```powershell
+dotnet test ".\ADToolbox.UI.Tests\ADToolbox.UI.Tests.csproj" -c Release
+```
+
+### Active Directory Integration Testing
+
+The independent application was also tested against a personal Active Directory lab:
+
+`mojadolab.local`
+
+Recorded successful workflows included:
+
+| Test | Result |
+|---|---|
+| Domain connection and authentication | Passed |
+| Directory searching | Passed |
+| Password reset with authentication | Passed |
+| Account unlocking | Passed |
+| Adding users to groups | Passed |
+| Removing users from groups | Passed |
+| User cloning with attributes and groups | Passed |
+| Bulk user import | Passed |
+
+These results reflect the recorded lab integration tests.
+
+They do not guarantee identical behavior across all Active Directory environments.
+
+### Portable Executable
+
+The v1.0.0 Windows x64 executable was successfully published.
+
+Recorded release preparation results:
+
+- Product version: 1.0.0
+- Windows x64 self-contained build
+- Executable size: approximately 53 MB
+- Application launch: Passed
+
+The packaged executable has not been subjected to a complete repeat of every previously recorded integration test.
+
+---
+
+## Security Considerations
+
+AD Toolbox performs administrative operations that may modify Active Directory.
+
+Before using it:
+
+- Review the source code.
+- Test in a non-production environment.
+- Use accounts with appropriate delegated permissions.
+- Follow organizational identity-verification procedures.
+- Verify downloaded release files.
+- Review Microsoft Graph permissions before enabling Entra functionality.
+
+### Session Management
+
+The application includes session-management functionality designed to invalidate Active Directory sessions and close associated management windows when disconnecting.
+
+This behavior was implemented after testing revealed that management windows could previously remain open following a disconnect.
+
+### Local Data
+
+AD Toolbox may store connection-profile information and diagnostic logs under:
+
+```text
+%APPDATA%\ADToolbox
+```
+
+Treat these files as environment-specific data.
+
+Do not publish connection profiles, credentials, tokens, account information, or diagnostic logs containing sensitive information.
+
+### Microsoft Graph
+
+The Microsoft Graph integration is experimental.
+
+The current source includes write-capable Graph permission requests and partially developed management workflows.
+
+Do not assume that all Graph functionality is read-only simply because the validated proof of concept focused on retrieving directory information.
+
+Review the implementation and required delegated permissions before connecting it to an organizational tenant.
+
+---
+
+## Known Limitations
+
+- Microsoft Entra functionality remains experimental.
+- Microsoft Graph integration has not been validated against a corporate production tenant.
+- Some Graph functionality is not covered by integration testing.
+- The application is not digitally signed.
+- Windows is the supported target platform for the prepared release.
+- Build warnings remain under review.
+- Compatibility with every Active Directory environment has not been established.
+- Administrative operations require appropriate permissions.
+- Additional testing is recommended before production use.
+
+---
+
+## Repository Structure
+
+```text
+ADToolbox.Core/
+    Core models and services
+
+ADToolbox.UI/
+    Avalonia desktop application
+
+ADToolbox.UI.Tests/
+    xUnit tests
+
+ADToolbox.PasswordHarness/
+    Password-generation test harness
+
+ADToolbox.slnx
+    .NET solution
+```
+
+### Password Harness
+
+`ADToolbox.PasswordHarness` is a small console utility used during development.
+
+It calls the application's password-generation service to produce sample passwords.
+
+It does not connect to Active Directory or reset user accounts.
+
+---
+
+## Contributing and Forking
+
+AD Toolbox is being prepared for public source distribution.
+
+Once the repository is public and an appropriate license has been added, interested developers and IT administrators can review the source and explore possible improvements.
+
+Potential areas for future development include:
+
+- Search performance improvements.
+- Additional Active Directory workflows.
+- Microsoft Graph integration.
+- UI improvements.
+- Automated testing.
+- Documentation.
+
+Please review the project's license and contribution requirements before redistributing modified versions.
+
+---
+
+## Development Background
+
+AD Toolbox started as an attempt to simplify common Active Directory administration tasks across high-latency connections.
+
+The project was developed using C#, .NET, and Avalonia, with AI-assisted development support from GitHub Copilot and Microsoft Copilot.
+
+Development progressed through directory connectivity, searching, user management, performance investigation, session-security improvements, Microsoft Graph experimentation, and independent lab testing.
+
+For the longer development story, visit:
+
+[**Rodge Mojado's Personal Portfolio**](https://rmojado.cc)
+
+---
 
 ## License
 
-**To be determined before public distribution.** Do not assume this repository is licensed for reuse until a license is added and rights to publish the code are confirmed.
+AD Toolbox is licensed under the MIT License.
+
+Copyright (c) 2026 Rodge Mojado.
+
+You are welcome to use, study, modify, clone, and fork the project under the terms of the MIT License.
+
+See LICENSE for the complete license terms.
+
+---
 
 ## Disclaimer
 
-This project is under development. Use at your own risk. Review and test the software before using it in any environment.
+AD Toolbox is provided for development, testing, and evaluation.
+
+The software is provided without warranty.
+
+Review the source code, verify the release package, and test functionality in a controlled environment before using it for administrative operations.
+
+The developer is not responsible for unauthorized or improper use of the application.
